@@ -8,7 +8,7 @@ export const browser = false;
 
 const isFile = (f) => existsSync(f) && statSync(f).isFile();
 
-// Is the old URL still served? Cloudflare Pages serves /name from name.html or (with a redirect to
+// Is the old URL still served? Netlify and Cloudflare Pages serve /name from name.html or (with a redirect to
 // /name/) from name/index.html.
 function served(fileForUrl, url) {
   const path = url.split(/[?#]/)[0];

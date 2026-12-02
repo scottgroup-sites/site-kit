@@ -89,9 +89,14 @@ test("launch guards list what blocks launch", () => {
   assert.throws(() => assertNoPlaceholders(["email", "hours"]), /placeholder facts remain: email, hours/);
 });
 
-test("flagMode: override, Cloudflare production, Cloudflare preview, local", () => {
+test("flagMode: override, Netlify and Cloudflare production and preview, local", () => {
   assert.equal(flagMode({ SITE_KIT_FLAGS: "hide" }, config), "hide");
   assert.throws(() => flagMode({ SITE_KIT_FLAGS: "maybe" }, config), /SITE_KIT_FLAGS/);
+  assert.equal(flagMode({ NETLIFY: "true", CONTEXT: "production" }, config), "fail");
+  assert.equal(flagMode({ NETLIFY: "true", CONTEXT: "production" }, { ...config, flags: { production: "hide" } }), "hide");
+  assert.equal(flagMode({ NETLIFY: "true", CONTEXT: "deploy-preview" }, config), "hide");
+  assert.equal(flagMode({ NETLIFY: "true", CONTEXT: "branch-deploy" }, config), "hide");
+  assert.equal(flagMode({ NETLIFY: "true", CONTEXT: "production", SITE_KIT_FLAGS: "show" }, config), "show");
   assert.equal(flagMode({ CF_PAGES: "1", CF_PAGES_BRANCH: "main" }, config), "fail");
   assert.equal(flagMode({ CF_PAGES: "1", CF_PAGES_BRANCH: "main" }, { ...config, flags: { production: "hide" } }), "hide");
   assert.equal(flagMode({ CF_PAGES: "1", CF_PAGES_BRANCH: "content/new-post" }, config), "hide");

@@ -43,6 +43,7 @@ test("guidance covers photo rights, npm 10 and real preview links", () => {
   assert.match(base, /Never commit `\.claude\/settings\.json`/);
   const skill = readFileSync(join(KIT_ROOT, "templates", "skills", "send-for-review", "SKILL.md"), "utf8");
   assert.match(skill, /gh pr view --comments/);
+  assert.match(skill, /app\.netlify\.com/);
   assert.match(skill, /dash\.cloudflare\.com/);
   assert.match(skill, /gh pr checks --watch/);
   assert.match(skill, /Never commit\s+`\.claude\/settings\.json`/);
