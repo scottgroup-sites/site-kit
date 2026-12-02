@@ -17,6 +17,8 @@
   committed; `/send-for-review` leaves that file out of commits.
 - Guidance: flags are inline, the 16px minimum includes small labels, `site-kit test` builds into a
   temporary folder, and site tests guard settled decisions.
+- Netlify hosting: flags hide on Netlify preview deploys and follow `flags.production` on the production
+  deploy, the same as on Cloudflare Pages. `/send-for-review` shares Netlify's Deploy Preview link.
 - After upgrading, run `npx --no site-kit sync` to update the managed files.
 
 ## 1.0.1
