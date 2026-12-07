@@ -9,6 +9,7 @@ import * as performance from "../src/checks/performance.js";
 import * as hosts from "../src/checks/hosts.js";
 import * as csp from "../src/checks/csp.js";
 import * as sensitive from "../src/checks/sensitive-fields.js";
+import * as netlifyForms from "../src/checks/netlify-forms.js";
 import * as html from "../src/checks/html.js";
 
 const doc = (body, head = "") => `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>T</title>${head}</head><body><main id="main">${body}</main></body></html>`;
@@ -79,6 +80,51 @@ test("sensitive-fields: a field id containing quotes doesn't throw", async () =>
   const messages = (await sensitive.run(ctx)).map((f) => f.message);
   assert.equal(messages.length, 1);
   assert.match(messages[0], /Diagnosis/);
+});
+
+const netlifyForm = (attrs, fields) => `<form method="POST" data-netlify="true" ${attrs}>${fields}<button type="submit">Send</button></form>`;
+
+test("netlify-forms: a correct form passes, including one name shared by identical forms on two pages", async () => {
+  const form = netlifyForm('name="tour" action="/thanks/" netlify-honeypot="bot"', '<input type="hidden" name="form-name" value="tour"><input name="bot" hidden><input name="email">');
+  const ctx = site({ "index.html": doc(form), "contact/index.html": doc(form), "thanks/index.html": doc("<p>Thanks</p>") });
+  assert.deepEqual(await netlifyForms.run(ctx), []);
+});
+
+test("netlify-forms: ignores forms Netlify doesn't handle", async () => {
+  const ctx = site({ "index.html": doc('<form action="https://api.example.com/submit" method="POST"><input name="x"></form><form data-netlify="false" action="nowhere"><input name="y"></form>') });
+  assert.deepEqual(await netlifyForms.run(ctx), []);
+});
+
+test("netlify-forms: no name, wrong form-name, missing honeypot field, bad or missing thank-you page", async () => {
+  const ctx = site({
+    "index.html": doc(
+      netlifyForm('action="/thanks/"', '<input name="email">') +
+      netlifyForm('name="tour" action="/missing/"', '<input type="hidden" name="form-name" value="contact"><input name="email">') +
+      netlifyForm('name="referral" action="thanks" netlify-honeypot="bot-field"', '<input name="email">')),
+    "thanks/index.html": doc("<p>Thanks</p>"),
+  });
+  const messages = (await netlifyForms.run(ctx)).map((f) => f.message);
+  assert.equal(messages.length, 5, messages.join("\n"));
+  assert.ok(messages.some((m) => /A Netlify form has no name/.test(m)));
+  assert.ok(messages.some((m) => /"tour" form has a form-name of "contact"/.test(m)));
+  assert.ok(messages.some((m) => /"tour" form sends visitors to \/missing\/.*no page/.test(m)));
+  assert.ok(messages.some((m) => /"referral" form names "bot-field" as its spam trap/.test(m)));
+  assert.ok(messages.some((m) => /"referral" form sends to "thanks"\. .*starting with "\/"/.test(m)));
+});
+
+test("netlify-forms: a thank-you page without a trailing slash is found as /thanks/ or thanks.html", async () => {
+  const ctx = site({ "index.html": doc(netlifyForm('name="a" action="/thanks"', "") + netlifyForm('name="b" action="/done"', "")), "thanks/index.html": doc("<p>T</p>"), "done.html": doc("<p>D</p>") });
+  assert.deepEqual(await netlifyForms.run(ctx), []);
+});
+
+test("netlify-forms: forms sharing a name must have the same fields", async () => {
+  const ctx = site({
+    "index.html": doc(netlifyForm('name="checklist"', '<input name="first_name"><input name="email">')),
+    "resources/index.html": doc(netlifyForm('name="checklist"', '<input name="first_name"><input name="phone">')),
+  });
+  const messages = (await netlifyForms.run(ctx)).map((f) => f.message);
+  assert.equal(messages.length, 1);
+  assert.match(messages[0], /"checklist" form here adds phone and leaves out email, compared with the "checklist" form on \//);
 });
 
 test("csp: warns when src/_headers exists but isn't in the build", async () => {

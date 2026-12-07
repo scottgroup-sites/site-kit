@@ -73,7 +73,9 @@ in [MIGRATING.md](MIGRATING.md).
 ## Checks
 
 `a11y`, `html`, `links`, `structure`, `consistency`, `performance`, `hosts`, `csp`, `readability`,
-`sitemap`, `sensitive-fields`, and `urls` (only with `migration.oldUrls` set: every old URL still has a
+`sitemap`, `sensitive-fields`, `netlify-forms` (forms with `data-netlify`: each has a name, a matching
+`form-name`, the field its `netlify-honeypot` names and a thank-you `action` that exists, and forms that
+share a name have the same fields), and `urls` (only with `migration.oldUrls` set: every old URL still has a
 page, a file or a redirect). See the design spec in `docs/superpowers/specs/` for what each enforces.
 Site-specific tests in the site's `tests/` folder run too, with helpers from `site-kit`:
 `builtPages`, `loadPage`, `fileForUrl`, `serveSite`, `launchBrowser`, `buildSite`.
