@@ -19,6 +19,12 @@
   temporary folder, and site tests guard settled decisions.
 - Netlify hosting: flags hide on Netlify preview deploys and follow `flags.production` on the production
   deploy, the same as on Cloudflare Pages. `/send-for-review` shares Netlify's Deploy Preview link.
+- New: setup tasks, the steps a person has to do outside the repository for each site. `sync` and
+  `init` record the ones that apply in `SITE.md` ("Setup tasks", tick boxes marked Developer or Content
+  editor): branch protection on every site, and for sites with Netlify forms, form detection, a test
+  submission, email notifications and the client's confirmation. Claude is told about open ones when a
+  session starts (a new SessionStart hook), by `doctor` and the new `tasks` command, and by the Stop hook
+  when a change adds one. After upgrading, `sync` adds the section; tick what's already done.
 - After upgrading, run `npx --no site-kit sync` to update the managed files.
 
 ## 1.0.1

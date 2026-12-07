@@ -66,6 +66,7 @@ in [MIGRATING.md](MIGRATING.md).
 | `npx --no site-kit add-photo "<file>" <name>` | Resize, compress and strip metadata from a photo; print its `<img>` tag |
 | `npx --no site-kit sync [--check]` | Update the files site-kit manages in the repo |
 | `npx --no site-kit doctor` | Report the site's status; run it first when returning to a site |
+| `npx --no site-kit tasks` | List the open setup tasks: steps outside the repo for the developer or content editor |
 | `site-kit init [--url …] [--care] [--port n] [--name …]` | Record an existing static site and scaffold Eleventy and site-kit (see MIGRATING.md) |
 | `npx --no site-kit migrate scan [--from dir]` | Write `MIGRATION.md` and `migration/old-urls.txt` from the old pages |
 | `npx --no site-kit migrate compare [--from dir]` | List old text missing from the new pages |
@@ -99,6 +100,21 @@ JSON
 The third check is the host's preview deploy. Copy its name from a pull request's checks list: on Netlify it carries the project name, on Cloudflare Pages it is `Cloudflare Pages`.
 
 Branch protection is the real safeguard for the production branch: the deny rules in Claude's settings only guide Claude, while GitHub enforces this for everyone.
+
+## Setup tasks
+
+Steps a person has to do outside the repository for each site: GitHub branch protection, and for a site
+with Netlify forms, turning on form detection, a test submission per form, email notifications, and
+the client confirming Netlify's email. They're defined in `src/setup/tasks.js`, each with the condition
+that makes it apply (read from the site's `src/`).
+
+`sync` (and so `init`) records each task that applies in the site's `SITE.md` under "Setup tasks", as
+`- [ ] Developer: … <!-- site-kit:id -->`. A person ticks it when it's done; sync never removes or
+unticks one, and `sync --check` (CI) fails while an applicable task isn't recorded.
+
+Claude hears about open tasks from a SessionStart hook (`site-kit tasks --hook`), from `doctor`, and
+from the Stop hook when a change adds one; `CLAUDE.base.md` tells it to pass them on to the right person.
+To add a task, add it to `TASKS` with a stable id, and note it in the CHANGELOG.
 
 ## Upgrading a site
 

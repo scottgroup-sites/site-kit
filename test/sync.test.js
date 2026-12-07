@@ -36,7 +36,7 @@ test("--check reports drift without changing anything", async () => {
   assert.equal(readFileSync(join(root, ".gitattributes"), "utf8"), before);
 });
 
-test("an existing CLAUDE.md keeps its content and gains missing imports; SITE.md is never overwritten", async () => {
+test("an existing CLAUDE.md keeps its content and gains missing imports; SITE.md keeps its content and gains setup tasks", async () => {
   const root = copyDemo("sync-existing");
   const { config } = await loadConfig(root);
   writeFileSync(join(root, "CLAUDE.md"), "@SITE.md\n\n# Site guidance\n\nKeep this.\n");
@@ -45,7 +45,9 @@ test("an existing CLAUDE.md keeps its content and gains missing imports; SITE.md
   const claude = readFileSync(join(root, "CLAUDE.md"), "utf8");
   assert.ok(claude.startsWith("@node_modules/site-kit/CLAUDE.base.md\n@node_modules/site-kit/CLAUDE.care.md\n@SITE.md\n"));
   assert.match(claude, /Keep this\./);
-  assert.equal(readFileSync(join(root, "SITE.md"), "utf8"), "# My notes\n");
+  const siteMd = readFileSync(join(root, "SITE.md"), "utf8");
+  assert.ok(siteMd.startsWith("# My notes\n\n## Setup tasks\n"), siteMd);
+  assert.match(siteMd, /^- \[ \] Developer: On GitHub, protect the production branch.*<!-- site-kit:branch-protection -->$/m);
 });
 
 test("claudeImports only includes the care rules when enabled", () => {

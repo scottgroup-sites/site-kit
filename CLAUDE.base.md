@@ -91,6 +91,20 @@ developer to review. Share the preview deployment link it gives you.
 Never commit `.claude/settings.json`. When it shows as changed, a developer has unlocked protected
 files for a while; leave that change out of every commit.
 
+## Setup tasks
+
+Some work happens outside the repository: a hosting dashboard, GitHub settings, the client's inbox.
+site-kit lists the steps each site needs in `SITE.md` under "Setup tasks", one tick box each, marked
+Developer or Content editor. Open ones are shown to you when a session starts, by
+`npx --no site-kit doctor` and `npx --no site-kit tasks`, and by the Stop hook when a change adds one.
+
+- Tell the user about the open tasks early in the session, naming who has to do each one (match the
+  role to a name in "People and roles"). Say it once; repeat only when a task blocks the work at hand.
+- With a content editor, name the developer tasks as the developer's, without the technical steps.
+- When a change adds a task, run `npx --no site-kit sync` to record it, and tell the user who has to do it.
+- Tick a task (`- [x]`, with the date) only when the person who did it says it's done. Never tick one
+  yourself, and never remove one.
+
 ## Developer-only
 
 Third-party services, analytics, forms and email, hosting and domains, packages, the site-kit

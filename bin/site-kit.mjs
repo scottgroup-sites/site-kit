@@ -9,6 +9,7 @@ import { runHook } from "../src/commands/hook.js";
 import { runDoctor } from "../src/commands/doctor.js";
 import { runInit } from "../src/commands/init.js";
 import { runCompare, runScan } from "../src/commands/migrate.js";
+import { runTasks } from "../src/commands/tasks.js";
 
 const [command, ...args] = process.argv.slice(2);
 const root = process.cwd();
@@ -20,6 +21,7 @@ const USAGE = `Usage: site-kit <command>
   add-photo <file> <name>    Prepare a photo for the site
   sync [--check]             Update the files site-kit manages in this repo
   doctor                     Report this site's status
+  tasks                      List open setup tasks (steps outside the repo, for a person to do)
   hook                       Claude Code Stop hook (reads JSON on stdin)
 
 Moving an existing static site onto site-kit (developer):
@@ -67,6 +69,11 @@ const commands = {
   async doctor() {
     const { lines, code } = await runDoctor({ root });
     for (const l of lines) console.log(`${l.level.padEnd(5)} ${l.text}`);
+    return code;
+  },
+  async tasks() {
+    const { code, output } = runTasks({ root: process.env.CLAUDE_PROJECT_DIR || root, hook: args.includes("--hook") });
+    if (output) console.log(output);
     return code;
   },
   async init() {

@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { runTest } from "./test.js";
+import { describeOpen, setupStatus } from "../setup/tasks.js";
 
 const WATCHED = ["src", "tests", "eleventy.config.js", "eleventy.config.mjs", "eleventy.config.cjs", ".eleventy.js", "site-kit.config.js", "package.json", "package-lock.json"];
 
@@ -15,7 +16,21 @@ export async function runHook({ root, stdin }) {
     const status = spawnSync("git", ["status", "--porcelain", "--", ...WATCHED], { cwd: root, encoding: "utf8" });
     if (status.status !== 0 || !status.stdout.trim()) return { code: 0, message: "" };
     const result = await runTest({ root });
-    if (result.ok) return { code: 0, message: "" };
+    if (result.ok) {
+      // A change can create work outside the repo (a new Netlify form needs form detection turned on).
+      const fresh = setupStatus(root).filter((t) => !t.done && !t.recorded);
+      if (!fresh.length) return { code: 0, message: "" };
+      return {
+        code: 2,
+        message: [
+          "Your change needs setup outside the repository that nobody has been told about yet:",
+          ...describeOpen(fresh).map((l) => `- ${l.replace(/ \(not yet in SITE\.md\)$/, "")}`),
+          "",
+          "Run `npx --no site-kit sync` to record them in SITE.md (\"Setup tasks\"), then tell the user in plain language who has to do each one (names are in SITE.md's \"People and roles\"). Don't tick them off.",
+          "",
+        ].join("\n"),
+      };
+    }
     if (String(result.json.summary ?? "").startsWith("The checks couldn't run")) {
       return { code: 2, message: `${result.json.summary}. Tell the user the checks couldn't run and ask a developer to look at it.\n` };
     }

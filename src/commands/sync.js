@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { withSetupTasks } from "../setup/tasks.js";
 
 const TEMPLATES = fileURLToPath(new URL("../../templates/", import.meta.url));
 export const KIT_VERSION = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version;
@@ -68,6 +69,11 @@ export function syncFiles(root, config, { check = false } = {}) {
       write("CLAUDE.md", `${imports.join("\n")}\n\n${rest}`, "update");
     }
   }
-  if (!existsSync(join(root, "SITE.md"))) write("SITE.md", readFileSync(join(TEMPLATES, "SITE.md"), "utf8"), "create");
+  // SITE.md is the site's own notes: created from the template once, then only its Setup tasks list grows.
+  const siteFile = join(root, "SITE.md");
+  const siteMd = existsSync(siteFile) ? readFileSync(siteFile, "utf8").replace(/\r\n/g, "\n") : null;
+  const wanted = withSetupTasks(siteMd ?? readFileSync(join(TEMPLATES, "SITE.md"), "utf8"), root);
+  if (siteMd === null) write("SITE.md", wanted, "create");
+  else if (wanted !== siteMd) write("SITE.md", wanted, "update");
   return changes;
 }
