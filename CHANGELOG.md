@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-08)
 
 - New: moving an existing static site onto site-kit. `site-kit init` records the old site and scaffolds
   Eleventy and site-kit; `migrate scan` writes `MIGRATION.md` (outside services, fonts, forms, inline
