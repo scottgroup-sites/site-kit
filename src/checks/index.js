@@ -10,5 +10,6 @@ import * as readability from "./readability.js";
 import * as sitemap from "./sitemap.js";
 import * as sensitiveFields from "./sensitive-fields.js";
 import * as urls from "./urls.js";
+import * as netlifyForms from "./netlify-forms.js";
 
-export const CHECKS = [a11y, html, links, structure, consistency, performance, hosts, csp, readability, sitemap, sensitiveFields, urls];
+export const CHECKS = [a11y, html, links, structure, consistency, performance, hosts, csp, readability, sitemap, sensitiveFields, netlifyForms, urls];
