@@ -19,6 +19,10 @@
   temporary folder, and site tests guard settled decisions.
 - Netlify hosting: flags hide on Netlify preview deploys and follow `flags.production` on the production
   deploy, the same as on Cloudflare Pages. `/send-for-review` shares Netlify's Deploy Preview link.
+- New `netlify-forms` check for forms with `data-netlify`: every form has a name, a hidden `form-name`
+  that matches it, the field its `netlify-honeypot` names, and an `action` that is an existing page on
+  the site; forms that share a name (one form on several pages) have the same fields. Netlify loses
+  submissions quietly when any of these is wrong. Sites without Netlify forms are unaffected.
 - New: setup tasks, the steps a person has to do outside the repository for each site. `sync` and
   `init` record the ones that apply in `SITE.md` ("Setup tasks", tick boxes marked Developer or Content
   editor): branch protection on every site, and for sites with Netlify forms, form detection, a test
