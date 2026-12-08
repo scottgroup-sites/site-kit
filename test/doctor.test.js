@@ -26,8 +26,8 @@ test("decisionAge reads naturally", () => {
 test("doctor reports a healthy synced site", async () => {
   const root = copyDemo("doctor-ok");
   const { config } = await loadConfig(root);
-  syncFiles(root, config);
   writeFileSync(join(root, "SITE.md"), "## Decisions\n\n- 2026-11-01: Launched.\n");
+  syncFiles(root, config);
   execFileSync("git", ["init", "-q"], { cwd: root });
   const { lines, code } = await runDoctor({ root, checkLatest: false, now: new Date("2026-11-10") });
   const text = lines.map((l) => `${l.level} ${l.text}`).join("\n");
@@ -37,6 +37,7 @@ test("doctor reports a healthy synced site", async () => {
   assert.match(text, /^OK +✔ All checks passed on 6 pages/m);
   assert.match(text, /^WARN +2 open review items/m);
   assert.match(text, /^OK +SITE\.md: newest decision 2026-11-01 \(9 days ago\)/m);
+  assert.match(text, /^WARN +Setup task, developer: On GitHub, protect the production branch/m);
 });
 
 test("doctor flags drift, failures and a missing SITE.md", async () => {
@@ -62,8 +63,8 @@ test("a corrupt package-lock.json warns instead of crashing", async () => {
 test("doctor reports a temporary unlock in .claude/settings.json instead of calling it drift", async () => {
   const root = copyDemo("doctor-unlock");
   const { config } = await loadConfig(root);
-  syncFiles(root, config);
   writeFileSync(join(root, "SITE.md"), "## Decisions\n\n- 2026-11-01: Launched.\n");
+  syncFiles(root, config);
   const g = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: root });
   g("init", "-q");
   g("add", "-A");

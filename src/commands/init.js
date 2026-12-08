@@ -5,6 +5,7 @@ import { parseHTML } from "linkedom";
 import { validateConfig } from "../config.js";
 import { formatMigrationReport, formatUrlList, scanOldSite } from "../migrate/scan.js";
 import { KIT_VERSION, syncFiles } from "./sync.js";
+import { describeOpen, setupStatus } from "../setup/tasks.js";
 
 const STARTER = fileURLToPath(new URL("../../templates/init/", import.meta.url));
 const OLD_URLS = "migration/old-urls.txt";
@@ -176,5 +177,7 @@ export async function runInit({ root, url, care = false, port = 8080, name, now 
     "  4. npx --no site-kit test               (until everything passes)",
     "  5. Fill in SITE.md, set the hosting build to `npm run build` with output `_site`, and delete the old files.",
   );
+  const open = describeOpen(setupStatus(root));
+  if (open.length) say("", "Setup outside the repo (recorded in SITE.md under \"Setup tasks\"; tick each when done):", ...open.map((l) => `  - ${l}`));
   return { ok: true, lines };
 }

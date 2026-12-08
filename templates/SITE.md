@@ -25,6 +25,10 @@ Where each account lives and who holds access. Never put passwords or keys here.
 
 Hosting project, production branch, domain registrar, DNS.
 
+## Setup tasks
+
+Steps outside this repository. Tick one (`- [x]`) only once the person who did it says it's done, and add the date.
+
 ## Decisions
 
 Newest first, one line each, starting with the date:

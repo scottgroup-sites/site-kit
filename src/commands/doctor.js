@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { loadConfig } from "../config.js";
 import { syncFiles, KIT_VERSION } from "./sync.js";
 import { runTest } from "./test.js";
+import { describeOpen, setupStatus } from "../setup/tasks.js";
 
 const REPO = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).repository.url;
 
@@ -126,6 +127,15 @@ export async function runDoctor({ root, checkLatest = true, now = new Date() }) 
       const days = Math.floor((now - new Date(`${newest}T00:00:00Z`)) / 86400000);
       add(days > 180 || days < 0 ? "WARN" : "OK", `SITE.md: newest decision ${newest} (${decisionAge(newest, now)})${days > 180 ? "; check it's still current" : ""}`);
     }
+  }
+
+  try {
+    const status = setupStatus(root);
+    const open = describeOpen(status);
+    if (!open.length) add("OK", status.length ? `Setup tasks done (${status.length})` : "No setup tasks");
+    for (const l of open) add("WARN", `Setup task, ${l[0].toLowerCase()}${l.slice(1)}`);
+  } catch (err) {
+    add("WARN", `Couldn't read the setup tasks: ${err.message}`);
   }
 
   return { lines, code: lines.some((l) => l.level === "FAIL") ? 1 : 0 };

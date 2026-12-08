@@ -23,6 +23,12 @@
   that matches it, the field its `netlify-honeypot` names, and an `action` that is an existing page on
   the site; forms that share a name (one form on several pages) have the same fields. Netlify loses
   submissions quietly when any of these is wrong. Sites without Netlify forms are unaffected.
+- New: setup tasks, the steps a person has to do outside the repository for each site. `sync` and
+  `init` record the ones that apply in `SITE.md` ("Setup tasks", tick boxes marked Developer or Content
+  editor): branch protection on every site, and for sites with Netlify forms, form detection, a test
+  submission, email notifications and the client's confirmation. Claude is told about open ones when a
+  session starts (a new SessionStart hook), by `doctor` and the new `tasks` command, and by the Stop hook
+  when a change adds one. After upgrading, `sync` adds the section; tick what's already done.
 - After upgrading, run `npx --no site-kit sync` to update the managed files.
 
 ## 1.0.1
