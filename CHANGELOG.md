@@ -29,6 +29,16 @@
   submission, email notifications and the client's confirmation. Claude is told about open ones when a
   session starts (a new SessionStart hook), by `doctor` and the new `tasks` command, and by the Stop hook
   when a change adds one. After upgrading, `sync` adds the section; tick what's already done.
+- New: photos are served at the size each screen needs. The build turns every local `<img>` photo into a
+  `<picture>` with AVIF and WebP at 480–1600px and the original format as the fallback
+  (`@11ty/eleventy-img`), so phones stop downloading desktop-sized photos: on Anderson Mill the photos
+  on six main pages drop from 2.5 MB to under 1 MB on a phone (Home: 861 KB to 357 KB). Pages don't
+  change; the site stylesheet needs `picture { display: contents; }`, which the `performance` check asks
+  for. Generated files are cached in `node_modules/.cache` between builds. The `performance` check
+  counts page weight as a phone downloads it and reports wide photos with no smaller versions. Site CSS
+  or tests that expect a photo to be a direct `> img`, or look for its original path in the built page,
+  need updating (see README, "Photos"). Photos get `sizes="100vw"` unless the page sets `sizes`.
+  `responsiveImages: false` turns it off.
 - After upgrading, run `npx --no site-kit sync` to update the managed files.
 
 ## 1.0.1

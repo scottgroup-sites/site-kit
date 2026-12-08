@@ -35,7 +35,7 @@ test("performance: image attributes, lazy iframes, autoplay, weight, image files
   assert.ok(messages.some((m) => /has no alt attribute/.test(m)));
   assert.ok(messages.some((m) => /should have loading="lazy"/.test(m)));
   assert.ok(messages.some((m) => /autoplays/.test(m)));
-  assert.ok(messages.some((m) => /page weight is 400 KB \(budget 300 KB\)/.test(m)));
+  assert.ok(messages.some((m) => /page weight on a phone is 400 KB \(budget 300 KB\)/.test(m)));
   assert.ok(messages.some((m) => /a\.jpg is 400 KB \(budget 300 KB\)/.test(m)));
   assert.ok(messages.some((m) => /\.bmp isn't a web image format/.test(m)));
   assert.ok(messages.some((m) => /font "Other Font", which isn't in site-kit.config.js/.test(m)));

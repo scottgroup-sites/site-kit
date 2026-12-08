@@ -4,6 +4,7 @@
 body { margin: 0; font-family: system-ui, sans-serif; font-size: 1rem; line-height: 1.6; color: var(--text); background: var(--background); }
 a { color: var(--link); }
 img { max-width: 100%; height: auto; }
+picture { display: contents; } /* site-kit's phone-sized photos lay out as a lone <img> */
 .skip-link { position: absolute; left: -9999px; }
 .skip-link:focus { left: 1rem; top: 1rem; background: var(--background); padding: 0.5rem; }
 .site-header, main, .site-footer { max-width: 60rem; margin: 0 auto; padding: 1rem; }

@@ -5,6 +5,7 @@ import { validateConfig } from "../config.js";
 import { flagMode } from "../review/mode.js";
 import { renderFlag, renderPhoto } from "../review/render.js";
 import { stripBuiltCss } from "./css.js";
+import { addResponsiveImages } from "./images.js";
 import { createReview, formatReview, assertLaunchReady, assertNoPlaceholders } from "../review/collect.js";
 
 const CSS_SOURCE = fileURLToPath(new URL("./review.css", import.meta.url));
@@ -19,6 +20,9 @@ export default function siteKit(eleventyConfig, options = {}) {
   // against the CSS budget. Pass stripCssComments: false to keep them.
   const stripCss = options.stripCssComments ?? true;
   const review = createReview();
+  // Photos are served in phone-to-desktop widths and modern formats. Pass responsiveImages: false
+  // to turn this off (the performance check then reports photos without smaller versions).
+  if (options.responsiveImages ?? true) addResponsiveImages(eleventyConfig);
 
   eleventyConfig.addGlobalData("siteKit", { flagMode: mode });
 
