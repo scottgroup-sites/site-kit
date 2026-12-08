@@ -47,6 +47,33 @@ export default function (eleventyConfig) {
 
 Then run `npx --no site-kit sync` and commit the files it creates.
 
+### Photos
+
+The plugin serves every local photo at the size the visitor's screen needs. Pages keep a plain
+`<img src="/assets/img/porch.jpg" width="1600" height="1056" alt="…">`; the build turns it into a
+`<picture>` with AVIF and WebP versions at 480, 800, 1200 and 1600px wide and the original format as
+the fallback, using `@11ty/eleventy-img`. The browser picks the smallest file that is sharp on the
+screen, so a phone downloads a fraction of the desktop photo.
+
+- Photos get `sizes="100vw"` unless the page sets `sizes` itself. On a phone, photos are close to the
+  screen's width, so that picks the right file; on a desktop it picks the larger versions. Avoid
+  `sizes="auto"` on a photo whose box takes its width from the photo: browsers lay it out at 300px
+  wide until it loads.
+- Add `picture { display: contents; }` to the site stylesheet, so a photo lays out exactly as a lone
+  `<img>` did (otherwise the inline `<picture>` adds a line's height around it). The `performance`
+  check reports a site that uses `<picture>` without it.
+- SVG and GIF files, external and `data:` images, images inside a `<picture>` written by hand and any
+  `<img eleventy:ignore>` are left as written.
+- Generated files are cached in `node_modules/.cache/site-kit/images`, which Netlify and Cloudflare
+  Pages keep between builds, so only new or changed photos are encoded. The first build of a site with
+  many photos takes a little longer. Only the files the built pages use go into `/assets/img/sized/`.
+- Site styles and tests should expect the `<picture>`: style `img` (or `picture img`) rather than
+  `> img`, and look for `/assets/img/sized/<name>-` instead of the original path.
+- The `performance` check counts page weight as a phone downloads it (the version for a 390px screen
+  at 3x) and reports any photo wider than 800px that has no smaller versions.
+
+Pass `responsiveImages: false` to the plugin to turn this off.
+
 The plugin removes comments from built stylesheets, so comments that explain the design don't count
 against the CSS budget (`/*! … */` licence comments stay). Pass `stripCssComments: false` to keep them.
 
@@ -63,7 +90,7 @@ in [MIGRATING.md](MIGRATING.md).
 |---|---|
 | `npx --no site-kit test [--json]` | Build the site and check every page |
 | `npx --no site-kit review` | Write `CONTENT-REVIEW.md` from the content flags |
-| `npx --no site-kit add-photo "<file>" <name>` | Resize, compress and strip metadata from a photo; print its `<img>` tag |
+| `npx --no site-kit add-photo "<file>" <name>` | Resize, compress and strip metadata from a photo; print its `<img>` tag (the build makes the phone sizes) |
 | `npx --no site-kit sync [--check]` | Update the files site-kit manages in the repo |
 | `npx --no site-kit doctor` | Report the site's status; run it first when returning to a site |
 | `npx --no site-kit tasks` | List the open setup tasks: steps outside the repo for the developer or content editor |

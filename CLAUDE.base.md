@@ -62,7 +62,9 @@ or another block. To flag a list, flag the text of each item. The build stops an
 - Photos: first confirm the content editor has the right to use the photo (taken by or for the client, or
   licensed), and, on care sites, consent from anyone recognisable. Then run
   `npx --no site-kit add-photo "<file>" <name>`, use the `<img>` tag it prints and write accurate alt
-  text. Images below the first screen keep `loading="lazy"`.
+  text. Images below the first screen keep `loading="lazy"`. The build makes the phone-to-desktop
+  sizes and modern formats of every photo by itself, so pages use one plain `<img>` per photo: never
+  add resized copies, `srcset` or a `<picture>` by hand.
 - If a change adds video, audio, a form, a map or third-party content, update the site's
   accessibility page in the same change.
 
