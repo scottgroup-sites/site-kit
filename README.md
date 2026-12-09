@@ -59,9 +59,19 @@ screen, so a phone downloads a fraction of the desktop photo.
   screen's width, so that picks the right file; on a desktop it picks the larger versions. Avoid
   `sizes="auto"` on a photo whose box takes its width from the photo: browsers lay it out at 300px
   wide until it loads.
-- Add `picture { display: contents; }` to the site stylesheet, so a photo lays out exactly as a lone
-  `<img>` did (otherwise the inline `<picture>` adds a line's height around it). The `performance`
-  check reports a site that uses `<picture>` without it.
+- Add these two rules to the site stylesheet, so a photo lays out exactly as a lone `<img>` did:
+
+  ```css
+  picture { display: contents; }
+  picture > source { display: none; }
+  ```
+
+  The first removes the `<picture>` box (otherwise the inline `<picture>` adds a line's height around
+  the photo). The second is needed because of the first: without a box of its own, the `<picture>`
+  hands its `<source>` elements to the photo's parent, and in a flex or grid parent each one counts as
+  an item and takes a `gap`. Browsers don't hide `<source>` by themselves. A flex link holding two
+  logos grows by four gaps and can wrap the menu; a two-column photo grid gets empty cells. The
+  `performance` check reports a site that uses `<picture>` without either rule.
 - SVG and GIF files, external and `data:` images, images inside a `<picture>` written by hand and any
   `<img eleventy:ignore>` are left as written.
 - Generated files are cached in `node_modules/.cache/site-kit/images`, which Netlify and Cloudflare
@@ -152,6 +162,24 @@ what the checks find, and merge once CI passes. Read the CHANGELOG first.
 
 ## Contributing
 
-This repository is public. Never add names of people, clients or businesses, real domains, phone
-numbers, keys or IDs. Examples use `example.com` and `(555) 01xx` numbers. Guidance describes roles,
-not individuals.
+This repository is public, and everything in it can be searched on GitHub and by search engines.
+Never add names of people, clients or businesses, real domains, phone numbers, keys or IDs. Examples
+use `example.com` and `(555) 01xx` numbers. Guidance describes roles, not individuals.
+
+### No client names anywhere on GitHub
+
+The rule covers every place GitHub shows or searches, not only the files:
+
+- files, including the changelog, tests, fixtures and code comments;
+- commit messages and branch and tag names;
+- pull request and issue titles, descriptions, comments and reviews;
+- release notes, screenshots and attached files (a screenshot of a client's site names the client);
+- links to a site's repository or pull request (`owner/site-name#12` names the site).
+
+Write "one site", "a care site" or "a site moving onto site-kit" instead, and give figures without
+saying whose they are. Details that identify a site belong in that site's own private repository.
+
+Check before pushing, and again before opening a pull request: a commit message can't be reworded
+after it's merged without rewriting history, and a tag can't be moved without breaking the sites
+pinned to it. A pull request description or comment that names a client can be edited; do it as soon as
+it's noticed.

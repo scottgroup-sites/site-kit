@@ -9,6 +9,7 @@ body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); backgro
 a { color: var(--navy); }
 img { max-width: 100%; height: auto; }
 picture { display: contents; } /* site-kit's phone-sized photos lay out as a lone <img> */
+picture > source { display: none; } /* or each <source> takes a gap in a flex or grid parent */
 label { display: block; font-weight: 600; }
 input, textarea, button { font: inherit; }
 input, textarea { width: 100%; max-width: 30rem; }

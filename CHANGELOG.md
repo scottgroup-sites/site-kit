@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Fix: photos in a flex or grid parent no longer shift the layout. `picture { display: contents; }`,
+  which the `performance` check asks for, makes the `<source>` elements inside each `<picture>` count
+  as items of the photo's parent, so each took a `gap`: a flex link holding two logos grew by four
+  gaps and wrapped the menu, and a two-column photo grid got empty cells. The check now also asks for
+  `picture > source { display: none; }` and explains why; the starter stylesheet, README,
+  `CLAUDE.base.md` and `MIGRATING.md` have it. After upgrading, add the rule next to the `picture`
+  rule in the site stylesheet (the check fails until it's there) and run `site-kit sync`.
+- Guidance: no client names anywhere on GitHub. The rule that this public repository never names a
+  client now spells out that it covers commit messages, branch names, pull request and issue text,
+  release notes, screenshots and links to a site's repository, as well as files (README,
+  "Contributing"; a `CLAUDE.md` and a pull request template for work on the kit; `CLAUDE.base.md` for
+  anything a site's session writes here).
+
 ## 1.1.0 (2026-12-08)
 
 - New: moving an existing static site onto site-kit. `site-kit init` records the old site and scaffolds
@@ -31,7 +46,7 @@
   when a change adds one. After upgrading, `sync` adds the section; tick what's already done.
 - New: photos are served at the size each screen needs. The build turns every local `<img>` photo into a
   `<picture>` with AVIF and WebP at 480–1600px and the original format as the fallback
-  (`@11ty/eleventy-img`), so phones stop downloading desktop-sized photos: on Anderson Mill the photos
+  (`@11ty/eleventy-img`), so phones stop downloading desktop-sized photos: on one site the photos
   on six main pages drop from 2.5 MB to under 1 MB on a phone (Home: 861 KB to 357 KB). Pages don't
   change; the site stylesheet needs `picture { display: contents; }`, which the `performance` check asks
   for. Generated files are cached in `node_modules/.cache` between builds. The `performance` check

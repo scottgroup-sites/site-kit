@@ -18,6 +18,15 @@ export const PHONE_PIXELS = 1170;
 const PHOTO_NEEDS_SIZES = 800;
 const RASTER = [".jpg", ".jpeg", ".png", ".webp", ".avif"];
 
+// The two rules a stylesheet needs so a photo in <picture> lays out as a lone <img> would.
+// display: contents removes the <picture> box, which makes its <source> elements children of the
+// photo's parent for layout: in a flex or grid parent each one is an item and takes a gap. Browsers
+// don't hide <source> by themselves, so the second rule does (picture > source, picture source or
+// plain source all count).
+const PICTURE_CONTENTS = /picture[^{}]*\{[^}]*display\s*:\s*contents/i;
+const SOURCE_HIDDEN = /(?<![\w.#-])source(?![\w-])[^{}]*\{[^}]*display\s*:\s*none/i;
+const PICTURE_RULES = "picture { display: contents; } picture > source { display: none; }";
+
 export function parseSrcset(srcset) {
   return String(srcset ?? "").split(",").map((part) => part.trim().split(/\s+/)).filter(([url]) => url)
     .map(([url, d]) => ({ url, w: d?.endsWith("w") ? parseInt(d, 10) : null }));
@@ -94,12 +103,15 @@ export async function run({ pages, loadPage, fileForUrl, outDir, config }) {
   let css = 0;
   let js = 0;
   let pictureContents = false;
+  let sourceHidden = false;
   for (const file of walk(outDir)) {
     const ext = extname(file).toLowerCase();
     const rel = file.slice(outDir.length).replace(/\\/g, "/").replace(/^\/?/, "/");
     if (ext === ".css") {
       css += statSync(file).size;
-      if (/picture[^{}]*\{[^}]*display\s*:\s*contents/i.test(readFileSync(file, "utf8"))) pictureContents = true;
+      const text = readFileSync(file, "utf8");
+      if (PICTURE_CONTENTS.test(text)) pictureContents = true;
+      if (SOURCE_HIDDEN.test(text)) sourceHidden = true;
     }
     if (ext === ".js") js += statSync(file).size;
     if (!ANY_IMAGE.includes(ext)) continue;
@@ -107,7 +119,8 @@ export async function run({ pages, loadPage, fileForUrl, outDir, config }) {
     const size = statSync(file).size;
     if (size > budgets.imageFile) problems.push({ page: "(site)", message: `${rel} is ${fmt(size)} (budget ${budgetLabels.imageFile}); prepare it with site-kit add-photo.` });
   }
-  if (usesPicture && !pictureContents) problems.push({ page: "(site)", message: "Pages show photos in <picture> (site-kit's phone-sized versions), but no stylesheet sets picture { display: contents; }. Add it next to the img rule, so each photo lays out as a lone <img> would." });
+  if (usesPicture && !pictureContents) problems.push({ page: "(site)", message: `Pages show photos in <picture> (site-kit's phone-sized versions), but no stylesheet sets picture { display: contents; }. Add ${PICTURE_RULES} next to the img rule, so each photo lays out as a lone <img> would.` });
+  else if (usesPicture && !sourceHidden) problems.push({ page: "(site)", message: "Pages show photos in <picture> (site-kit's phone-sized versions), but no stylesheet sets picture > source { display: none; }. Add it next to the picture rule: with display: contents, each <source> counts as an item of a flex or grid parent and takes a gap, which widens rows, wraps menus and leaves empty grid cells." });
   if (css > budgets.cssTotal) problems.push({ page: "(site)", message: `CSS totals ${fmt(css)} (budget ${budgetLabels.cssTotal}).` });
   if (js > budgets.jsTotal) problems.push({ page: "(site)", message: `JavaScript totals ${fmt(js)} (budget ${budgetLabels.jsTotal}).` });
   return problems;
