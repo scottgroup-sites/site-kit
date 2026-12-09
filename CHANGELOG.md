@@ -9,6 +9,11 @@
   `picture > source { display: none; }` and explains why; the starter stylesheet, README,
   `CLAUDE.base.md` and `MIGRATING.md` have it. After upgrading, add the rule next to the `picture`
   rule in the site stylesheet (the check fails until it's there) and run `site-kit sync`.
+- Guidance: no client names anywhere on GitHub. The rule that this public repository never names a
+  client now spells out that it covers commit messages, branch names, pull request and issue text,
+  release notes, screenshots and links to a site's repository, as well as files (README,
+  "Contributing"; a `CLAUDE.md` and a pull request template for work on the kit; `CLAUDE.base.md` for
+  anything a site's session writes here).
 
 ## 1.1.0 (2026-12-08)
 

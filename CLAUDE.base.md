@@ -120,6 +120,10 @@ version, tests, `site-kit.config.js`, and the protected files listed in `.claude
 Packages are installed or upgraded with npm 10 (`npx -y -p npm@10.9.9 npm install …`); npm 11 writes
 lockfiles that fail to install on Linux hosts.
 
+site-kit's own repository is public and searchable. Anything written there (an issue, a pull request,
+a comment, a commit message, a branch name, a screenshot) never names this site, its client, its
+domain or its repository, and never links to this repository. Say "one site" and describe the problem.
+
 ## Cross-platform
 
 Sites are edited on Windows and macOS. Use Node scripts and `npx --no site-kit …` commands; no shell-only

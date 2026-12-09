@@ -162,6 +162,24 @@ what the checks find, and merge once CI passes. Read the CHANGELOG first.
 
 ## Contributing
 
-This repository is public. Never add names of people, clients or businesses, real domains, phone
-numbers, keys or IDs. Examples use `example.com` and `(555) 01xx` numbers. Guidance describes roles,
-not individuals.
+This repository is public, and everything in it can be searched on GitHub and by search engines.
+Never add names of people, clients or businesses, real domains, phone numbers, keys or IDs. Examples
+use `example.com` and `(555) 01xx` numbers. Guidance describes roles, not individuals.
+
+### No client names anywhere on GitHub
+
+The rule covers every place GitHub shows or searches, not only the files:
+
+- files, including the changelog, tests, fixtures and code comments;
+- commit messages and branch and tag names;
+- pull request and issue titles, descriptions, comments and reviews;
+- release notes, screenshots and attached files (a screenshot of a client's site names the client);
+- links to a site's repository or pull request (`owner/site-name#12` names the site).
+
+Write "one site", "a care site" or "a site moving onto site-kit" instead, and give figures without
+saying whose they are. Details that identify a site belong in that site's own private repository.
+
+Check before pushing, and again before opening a pull request: a commit message can't be reworded
+after it's merged without rewriting history, and a tag can't be moved without breaking the sites
+pinned to it. A pull request description or comment that names a client can be edited; do it as soon as
+it's noticed.
