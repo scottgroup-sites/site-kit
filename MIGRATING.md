@@ -9,7 +9,7 @@ production branch until the new one passes every check and the pull request is m
 In the site's repo, on a new branch, with the old site's files at the root:
 
 ```bash
-npx -y -p github:scottgroup-sites/site-kit#v1.1.0 site-kit init --care --port 8082 --name "Example Care Home"
+npx -y -p github:scottgroup-sites/site-kit#v1.1.1 site-kit init --care --port 8082 --name "Example Care Home"
 ```
 
 `--care` adds the care-provider rules; leave it out for other sites. `--url https://www.example.com`
@@ -33,7 +33,7 @@ Then install with npm 10 (npm 11 lockfiles fail `npm ci` on Linux hosts), using 
 prints:
 
 ```bash
-npx -y -p npm@10.9.9 npm install --save-dev @11ty/eleventy github:scottgroup-sites/site-kit#v1.1.0
+npx -y -p npm@10.9.9 npm install --save-dev @11ty/eleventy github:scottgroup-sites/site-kit#v1.1.1
 ```
 
 Run `npx --no site-kit migrate scan` again at any time to refresh `MIGRATION.md`. It keeps an existing
