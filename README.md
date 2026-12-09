@@ -59,9 +59,19 @@ screen, so a phone downloads a fraction of the desktop photo.
   screen's width, so that picks the right file; on a desktop it picks the larger versions. Avoid
   `sizes="auto"` on a photo whose box takes its width from the photo: browsers lay it out at 300px
   wide until it loads.
-- Add `picture { display: contents; }` to the site stylesheet, so a photo lays out exactly as a lone
-  `<img>` did (otherwise the inline `<picture>` adds a line's height around it). The `performance`
-  check reports a site that uses `<picture>` without it.
+- Add these two rules to the site stylesheet, so a photo lays out exactly as a lone `<img>` did:
+
+  ```css
+  picture { display: contents; }
+  picture > source { display: none; }
+  ```
+
+  The first removes the `<picture>` box (otherwise the inline `<picture>` adds a line's height around
+  the photo). The second is needed because of the first: without a box of its own, the `<picture>`
+  hands its `<source>` elements to the photo's parent, and in a flex or grid parent each one counts as
+  an item and takes a `gap`. Browsers don't hide `<source>` by themselves. A flex link holding two
+  logos grows by four gaps and can wrap the menu; a two-column photo grid gets empty cells. The
+  `performance` check reports a site that uses `<picture>` without either rule.
 - SVG and GIF files, external and `data:` images, images inside a `<picture>` written by hand and any
   `<img eleventy:ignore>` are left as written.
 - Generated files are cached in `node_modules/.cache/site-kit/images`, which Netlify and Cloudflare

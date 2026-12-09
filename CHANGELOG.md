@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Fix: photos in a flex or grid parent no longer shift the layout. `picture { display: contents; }`,
+  which the `performance` check asks for, makes the `<source>` elements inside each `<picture>` count
+  as items of the photo's parent, so each took a `gap`: a flex link holding two logos grew by four
+  gaps and wrapped the menu, and a two-column photo grid got empty cells. The check now also asks for
+  `picture > source { display: none; }` and explains why; the starter stylesheet, README,
+  `CLAUDE.base.md` and `MIGRATING.md` have it. After upgrading, add the rule next to the `picture`
+  rule in the site stylesheet (the check fails until it's there) and run `site-kit sync`.
+
 ## 1.1.0 (2026-12-08)
 
 - New: moving an existing static site onto site-kit. `site-kit init` records the old site and scaffolds

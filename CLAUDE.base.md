@@ -65,6 +65,11 @@ or another block. To flag a list, flag the text of each item. The build stops an
   text. Images below the first screen keep `loading="lazy"`. The build makes the phone-to-desktop
   sizes and modern formats of every photo by itself, so pages use one plain `<img>` per photo: never
   add resized copies, `srcset` or a `<picture>` by hand.
+- The built page wraps each photo in `<picture>` with `<source>` elements before the `<img>`. The
+  stylesheet keeps `picture { display: contents; }` and `picture > source { display: none; }` together:
+  the first makes the photo lay out as a lone `<img>`, and without the second each `<source>` takes a
+  `gap` in a flex or grid parent (wider rows, wrapped menus, empty grid cells). Never remove one of
+  them, and style photos as `img`, not `> img`.
 - If a change adds video, audio, a form, a map or third-party content, update the site's
   accessibility page in the same change.
 

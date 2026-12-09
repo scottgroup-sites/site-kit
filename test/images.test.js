@@ -103,12 +103,22 @@ test("performance: page weight counts the version a phone downloads", async () =
   assert.ok(!messages.some((m) => /page weight/.test(m)), messages.join("\n"));
 });
 
-test("performance: <picture> needs picture { display: contents } in a stylesheet", async () => {
+test("performance: <picture> needs picture { display: contents } and picture > source { display: none } in a stylesheet", async () => {
   const page = doc('<picture><source type="image/avif" srcset="/a.avif"><img src="/a.jpg" width="10" height="10" alt="A"></picture>');
   const without = site({ "index.html": page, "a.jpg": await photo(10), "a.avif": "x", "s.css": "img { display: block; }" });
-  assert.ok((await performance.run(without)).some((f) => /picture \{ display: contents; \}/.test(f.message)));
-  const withRule = site({ "index.html": page, "a.jpg": await photo(10), "a.avif": "x", "s.css": "img{display:block}picture{display:contents}" });
-  assert.ok(!(await performance.run(withRule)).some((f) => /display: contents/.test(f.message)));
+  const about = async (ctx) => (await performance.run(ctx)).map((f) => f.message).filter((m) => /<picture>/.test(m));
+  const first = await about(without);
+  assert.equal(first.length, 1, first.join("\n"));
+  assert.match(first[0], /picture \{ display: contents; \} picture > source \{ display: none; \}/, "one message asks for both rules");
+  // Rules for other things named "source" don't count; picture source and plain source do.
+  for (const css of ["picture{display:contents}", "picture{display:contents}.open-source{display:none}", "picture{display:contents}#source{display:none}", "picture{display:contents}picture>source{display:block}"]) {
+    const messages = await about(site({ "index.html": page, "a.jpg": await photo(10), "a.avif": "x", "s.css": css }));
+    assert.equal(messages.length, 1, css);
+    assert.match(messages[0], /no stylesheet sets picture > source \{ display: none; \}/, css);
+  }
+  for (const css of ["img{display:block}picture{display:contents}picture>source{display:none}", "picture { display: contents; }\npicture source { display: none; }", "source{display:none}picture{display:contents}"]) {
+    assert.deepEqual(await about(site({ "index.html": page, "a.jpg": await photo(10), "a.avif": "x", "s.css": css })), [], css);
+  }
 });
 
 test("performance: a wide photo with no smaller versions is reported; small images and SVG are not", async () => {
