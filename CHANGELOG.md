@@ -41,7 +41,7 @@
   when a change adds one. After upgrading, `sync` adds the section; tick what's already done.
 - New: photos are served at the size each screen needs. The build turns every local `<img>` photo into a
   `<picture>` with AVIF and WebP at 480–1600px and the original format as the fallback
-  (`@11ty/eleventy-img`), so phones stop downloading desktop-sized photos: on Anderson Mill the photos
+  (`@11ty/eleventy-img`), so phones stop downloading desktop-sized photos: on one site the photos
   on six main pages drop from 2.5 MB to under 1 MB on a phone (Home: 861 KB to 357 KB). Pages don't
   change; the site stylesheet needs `picture { display: contents; }`, which the `performance` check asks
   for. Generated files are cached in `node_modules/.cache` between builds. The `performance` check
