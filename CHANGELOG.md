@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1 (2026-12-09)
 
 - Fix: photos in a flex or grid parent no longer shift the layout. `picture { display: contents; }`,
   which the `performance` check asks for, makes the `<source>` elements inside each `<picture>` count
