@@ -1,4 +1,4 @@
-// Cloudflare Pages / Netlify style `_redirects`: "from to [status]" per line, # comments.
+// Netlify style `_redirects`: "from to [status]" per line, # comments.
 export function parseRedirects(text) {
   const rules = [];
   for (const raw of String(text ?? "").split(/\r?\n/)) {

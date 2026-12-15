@@ -10,7 +10,7 @@ export const IMAGE_WIDTHS = [480, 800, 1200, 1600];
 export const IMAGE_FORMATS = ["avif", "webp", "auto"];
 export const IMAGE_URL_PATH = "/assets/img/sized/";
 
-// Generated files are kept between builds (Netlify and Cloudflare keep node_modules), so only new
+// Generated files are kept between builds (Netlify keeps node_modules), so only new
 // or changed photos are encoded. Only the files the built pages use are copied into the site.
 export const IMAGE_CACHE_DIR = join("node_modules", ".cache", "site-kit", "images");
 

@@ -9,7 +9,7 @@ hasn't been touched for months quick to pick up again.
 In an Eleventy 3 site, with npm 10:
 
 ```bash
-npx -y -p npm@10.9.9 npm install --save-dev github:scottgroup-sites/site-kit#v1.1.1
+npx -y -p npm@10.9.9 npm install --save-dev github:scottgroup-sites/site-kit#v1.2.0
 ```
 
 Add `"test": "site-kit test"` to the site's `package.json` scripts.
@@ -74,8 +74,8 @@ screen, so a phone downloads a fraction of the desktop photo.
   `performance` check reports a site that uses `<picture>` without either rule.
 - SVG and GIF files, external and `data:` images, images inside a `<picture>` written by hand and any
   `<img eleventy:ignore>` are left as written.
-- Generated files are cached in `node_modules/.cache/site-kit/images`, which Netlify and Cloudflare
-  Pages keep between builds, so only new or changed photos are encoded. The first build of a site with
+- Generated files are cached in `node_modules/.cache/site-kit/images`, which Netlify
+  keeps between builds, so only new or changed photos are encoded. The first build of a site with
   many photos takes a little longer. Only the files the built pages use go into `/assets/img/sized/`.
 - Site styles and tests should expect the `<picture>`: style `img` (or `picture img`) rather than
   `> img`, and look for `/assets/img/sized/<name>-` instead of the original path.
@@ -121,7 +121,7 @@ Site-specific tests in the site's `tests/` folder run too, with helpers from `si
 ## Content flags
 
 `{% flag "CONFIRM", "What needs checking" %}text{% endflag %}` and `{% photo "description", "4/3" %}`.
-Flags show locally. On Netlify (and Cloudflare Pages) they are hidden on preview deployments and, on the production deploy, either hidden or fail the build (`flags.production`). Everywhere else (including CI) they show unless `SITE_KIT_FLAGS` is set to `show`, `hide` or `fail`.
+Flags show locally. On Netlify they are hidden on preview deployments and, on the production deploy, either hidden or fail the build (`flags.production`). Everywhere else (including CI) they show unless `SITE_KIT_FLAGS` is set to `show`, `hide` or `fail`.
 
 ## Branch protection
 
@@ -136,7 +136,7 @@ gh api -X PUT repos/OWNER/REPO/branches/main/protection --input - <<'JSON'
 JSON
 ```
 
-The third check is the host's preview deploy. Copy its name from a pull request's checks list: on Netlify it carries the project name, on Cloudflare Pages it is `Cloudflare Pages`.
+The third check is Netlify's preview deploy. Its name carries the Netlify project's name; copy it from a pull request's checks list.
 
 Branch protection is the real safeguard for the production branch: the deny rules in Claude's settings only guide Claude, while GitHub enforces this for everyone.
 

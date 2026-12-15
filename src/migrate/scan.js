@@ -141,7 +141,7 @@ export function formatMigrationReport(scan, { date = new Date().toISOString().sl
   ];
   const htmlUrls = scan.pages.filter((p) => p.rel.endsWith(".html") && !p.rel.endsWith("index.html") && p.rel !== "404.html");
   if (htmlUrls.length) {
-    out.push(`- ${htmlUrls.length} page${htmlUrls.length === 1 ? " is a" : "s are"} \`name.html\` file${htmlUrls.length === 1 ? "" : "s"} (${list(htmlUrls.map((p) => p.rel))}). Eleventy writes \`name/index.html\`, served at \`/name/\`; Cloudflare Pages redirects \`/name\` there, so those URLs keep working.`, "");
+    out.push(`- ${htmlUrls.length} page${htmlUrls.length === 1 ? " is a" : "s are"} \`name.html\` file${htmlUrls.length === 1 ? "" : "s"} (${list(htmlUrls.map((p) => p.rel))}). Eleventy writes \`name/index.html\`, served at \`/name/\`; Netlify redirects \`/name\` there, so those URLs keep working.`, "");
   }
   if (scan.redirects.length) out.push(`- The old \`_redirects\` has ${scan.redirects.length} rule${scan.redirects.length === 1 ? "" : "s"}. Move it to \`src/_redirects\` and pass it through, or the old sources stop redirecting.`, "");
 

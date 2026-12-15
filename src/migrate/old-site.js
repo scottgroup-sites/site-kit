@@ -15,8 +15,8 @@ export function walkOldSite(dir, base = dir) {
   return out.sort();
 }
 
-// The URL a static host serves a file at. Netlify and Cloudflare Pages serve about.html at /about and
-// about/index.html at /about/.
+// The URL a static host serves a file at. Netlify serves about.html at /about and about/index.html
+// at /about/.
 export function urlForFile(rel) {
   if (rel === "index.html") return "/";
   if (rel.endsWith("/index.html")) return `/${rel.slice(0, -"index.html".length)}`;
