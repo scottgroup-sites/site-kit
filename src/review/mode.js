@@ -1,7 +1,7 @@
 const MODES = ["show", "hide", "fail"];
 
 // Local builds show flags; the host's preview builds hide them; its production build uses flags.production.
-// Netlify sets NETLIFY and CONTEXT; Cloudflare Pages sets CF_PAGES and CF_PAGES_BRANCH.
+// Netlify sets NETLIFY and CONTEXT.
 export function flagMode(env, config) {
   const override = env.SITE_KIT_FLAGS;
   if (override) {
@@ -9,6 +9,5 @@ export function flagMode(env, config) {
     return override;
   }
   if (env.NETLIFY === "true") return env.CONTEXT === "production" ? config.flags.production : "hide";
-  if (env.CF_PAGES === "1") return env.CF_PAGES_BRANCH === config.productionBranch ? config.flags.production : "hide";
   return "show";
 }

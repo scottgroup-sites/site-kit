@@ -126,11 +126,10 @@ The Eleventy plugin renders flags in one of three modes:
 The mode is chosen automatically:
 
 1. `SITE_KIT_FLAGS` (`show`, `hide` or `fail`) if set, which overrides everything else.
-2. On Cloudflare Pages (`CF_PAGES=1`): `flags.production` if `CF_PAGES_BRANCH` equals
-   `productionBranch`, otherwise `hide`.
+2. On Netlify (`NETLIFY=true`): `flags.production` if `CONTEXT` is `production`, otherwise `hide`.
 3. Otherwise `show`.
 
-This means a site's Cloudflare project needs no flag-related environment variables.
+This means a site's Netlify project needs no flag-related environment variables.
 
 Flag markup is the same everywhere: `<span data-flag="CONFIRM" data-flag-note="…">text</span>`,
 with the note rendered as a visible, `aria-hidden` element in `show` mode only. Types: `CONFIRM`,
@@ -208,7 +207,7 @@ naming the kit version and saying that changes belong in site-kit, not in the co
 The CI workflow (`site-kit (ubuntu-latest)` and `site-kit (windows-latest)` checks): checkout, Node 22,
 `npm ci`, `site-kit sync --check`, `site-kit test`, then a Stop-hook smoke test on each OS. Uses
 current major versions of `actions/checkout` and `actions/setup-node`. The README documents the
-branch-protection command that requires both checks plus the Cloudflare Pages check.
+branch-protection command that requires both checks plus Netlify's deploy preview check.
 
 ## Claude Code layer
 

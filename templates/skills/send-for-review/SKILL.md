@@ -19,8 +19,6 @@ description: Send website changes for developer review - run the checks, commit,
    confirming. Otherwise the push updates the existing one.
 7. Wait for the checks with `gh pr checks --watch`. Then find the preview link: the hosting
    provider comments it on the pull request (`gh pr view --comments`; on Netlify it's the "Deploy
-   Preview" link, on Cloudflare Pages the "Branch Preview URL"). If there's no comment yet, build it
-   from the preview-link pattern in `SITE.md`. Never share an `app.netlify.com` or
-   `dash.cloudflare.com` link: those need a login. Share the preview link and
-   the pull request link, noting that a developer reviews it before it goes live.
+   Preview" link). If there's no comment yet, build it from the preview-link pattern in `SITE.md`.
+   Never share an `app.netlify.com` link: it needs a login. Share the preview link and the pull request link, noting that a developer reviews it before it goes live.
 8. If a check fails, explain it plainly and fix it, or say it needs a developer.

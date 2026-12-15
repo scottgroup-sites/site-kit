@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (2026-12-15)
+
+- Netlify is the only host site-kit knows. `flagMode` no longer reads another host's build variables: a
+  build anywhere but Netlify shows flags unless `SITE_KIT_FLAGS` says otherwise, and shared links,
+  guidance and messages describe Netlify only. Sites on Netlify build the same as before. After
+  upgrading, run `site-kit sync`: `/send-for-review` has new wording.
+
 ## 1.1.1 (2026-12-09)
 
 - Fix: photos in a flex or grid parent no longer shift the layout. `picture { display: contents; }`,
@@ -33,7 +40,7 @@
 - Guidance: flags are inline, the 16px minimum includes small labels, `site-kit test` builds into a
   temporary folder, and site tests guard settled decisions.
 - Netlify hosting: flags hide on Netlify preview deploys and follow `flags.production` on the production
-  deploy, the same as on Cloudflare Pages. `/send-for-review` shares Netlify's Deploy Preview link.
+  deploy. `/send-for-review` shares Netlify's Deploy Preview link.
 - New `netlify-forms` check for forms with `data-netlify`: every form has a name, a hidden `form-name`
   that matches it, the field its `netlify-honeypot` names, and an `action` that is an existing page on
   the site; forms that share a name (one form on several pages) have the same fields. Netlify loses
