@@ -51,9 +51,24 @@ Then run `npx --no site-kit sync` and commit the files it creates.
 
 The plugin serves every local photo at the size the visitor's screen needs. Pages keep a plain
 `<img src="/assets/img/porch.jpg" width="1600" height="1056" alt="…">`; the build turns it into a
-`<picture>` with AVIF and WebP versions at 480, 800, 1200 and 1600px wide and the original format as
-the fallback, using `@11ty/eleventy-img`. The browser picks the smallest file that is sharp on the
+`<picture>` with AVIF and WebP versions from 480 to 2880px wide and the original format as the fallback, using `@11ty/eleventy-img`. The browser picks the smallest file that is sharp on the
 screen, so a phone downloads a fraction of the desktop photo.
+
+File size is the limit, not width. At the same file size, a photo with a pixel for every pixel of the
+screen at low quality looks better than a narrower photo at high quality, so:
+
+- Versions go up to 2880px (a dense laptop's full screen), or the photo's own width if that's smaller.
+  Nothing is enlarged. PNG files stop at 1600px; use JPEG for photos.
+- Each version's quality starts lower the wider it is, then drops until the file fits the `photoFile`
+  budget (150 KB). It stops at a floor (AVIF 30, WebP 45, JPEG 40), so a very detailed photo can be
+  larger, but never over the `imageFile` budget (300 KB).
+- `src/` keeps a clean original, because compressing an already compressed photo wastes quality.
+  `add-photo` saves it at up to 2880px and JPEG quality 92, often 1 MB or more. Visitors never download
+  it: if it's over the `imageFile` budget, the built site has a limited copy at the same address.
+- A photo added before 1.3.0 was saved at up to 1600px and compressed. Add it again from the camera
+  original to make it sharper; nothing can restore the detail from the saved file.
+
+Other details:
 
 - Photos get `sizes="100vw"` unless the page sets `sizes` itself. On a phone, photos are close to the
   screen's width, so that picks the right file; on a desktop it picks the larger versions. Avoid
@@ -76,7 +91,7 @@ screen, so a phone downloads a fraction of the desktop photo.
   `<img eleventy:ignore>` are left as written.
 - Generated files are cached in `node_modules/.cache/site-kit/images`, which Netlify
   keeps between builds, so only new or changed photos are encoded. The first build of a site with
-  many photos takes a little longer. Only the files the built pages use go into `/assets/img/sized/`.
+  many photos takes longer. Only the files the built pages use go into `/assets/img/sized/`.
 - Site styles and tests should expect the `<picture>`: style `img` (or `picture img`) rather than
   `> img`, and look for `/assets/img/sized/<name>-` instead of the original path.
 - The `performance` check counts page weight as a phone downloads it (the version for a 390px screen
@@ -100,7 +115,7 @@ in [MIGRATING.md](MIGRATING.md).
 |---|---|
 | `npx --no site-kit test [--json]` | Build the site and check every page |
 | `npx --no site-kit review` | Write `CONTENT-REVIEW.md` from the content flags |
-| `npx --no site-kit add-photo "<file>" <name>` | Resize, compress and strip metadata from a photo; print its `<img>` tag (the build makes the phone sizes) |
+| `npx --no site-kit add-photo "<file>" <name>` | Save a clean original of a photo without its metadata; print its `<img>` tag (the build makes the files visitors download) |
 | `npx --no site-kit sync [--check]` | Update the files site-kit manages in the repo |
 | `npx --no site-kit doctor` | Report the site's status; run it first when returning to a site |
 | `npx --no site-kit tasks` | List the open setup tasks: steps outside the repo for the developer or content editor |

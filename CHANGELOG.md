@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+- Photos are limited by file size instead of width. The build makes versions up to 2880px wide (it
+  stopped at 1600px) and lowers each one's quality until it fits the new `photoFile` budget, 150 KB by
+  default. At the same file size, more pixels at lower quality look sharper than fewer at high quality,
+  most of all on dense screens.
+- `add-photo` saves a clean original (up to 2880px, JPEG quality 92) instead of a 1600px compressed
+  copy, so photos are compressed once, not twice. Originals over the `imageFile` budget are never
+  published: the built site has a limited copy at the same address.
+- Fix: a photo whose own width falls between two steps (1500px, say) gets a version at that width. It
+  used to drop to the step below. Widths less than 20% above a step still do.
+- Pages with many photos gain a little HTML from the extra widths, so a page close to the 60 KB
+  `htmlPerPage` budget may need trimming.
+- After upgrading, run `site-kit sync` (the photo guidance in `CLAUDE.base.md` changed). The first build
+  encodes every photo again and takes longer. Photos already in a site were saved small; add them again
+  from the camera originals to make them sharper. Site tests that list the 480–1600px widths need
+  updating.
+
 ## 1.2.0 (2026-12-15)
 
 - Netlify is the only host site-kit knows. `flagMode` no longer reads another host's build variables: a

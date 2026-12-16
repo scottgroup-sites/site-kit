@@ -4,7 +4,9 @@ import { pathToFileURL } from "node:url";
 
 export const CHECK_IDS = ["a11y", "html", "links", "structure", "consistency", "performance", "hosts", "csp", "readability", "sitemap", "sensitive-fields", "urls"];
 export const HOST_TYPES = ["script", "stylesheet", "iframe", "img", "form"];
-export const DEFAULT_BUDGETS = { htmlPerPage: "60 KB", pageTotal: "1200 KB", imageFile: "300 KB", cssTotal: "40 KB", jsTotal: "30 KB" };
+// photoFile is the size the build aims for in each version of a photo; imageFile is the most any
+// published image may be.
+export const DEFAULT_BUDGETS = { htmlPerPage: "60 KB", pageTotal: "1200 KB", imageFile: "300 KB", photoFile: "150 KB", cssTotal: "40 KB", jsTotal: "30 KB" };
 const KNOWN_KEYS = ["site", "productionBranch", "previewPort", "claude", "flags", "footer", "fonts", "allowedHosts", "budgets", "sitemap", "htmlValidate", "exceptions", "migration"];
 const SECTION_KEYS = { site: ["url"], claude: ["care"], flags: ["production"], footer: ["text", "links"], sitemap: ["exclude"], migration: ["oldUrls"] };
 

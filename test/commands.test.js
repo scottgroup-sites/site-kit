@@ -15,7 +15,7 @@ test("review writes CONTENT-REVIEW.md and reports the count", async () => {
   assert.ok(existsSync(join(root, "CONTENT-REVIEW.md")));
 });
 
-test("add-photo resizes, compresses, strips metadata and prints the tag", async () => {
+test("add-photo keeps a clean, large original without metadata and prints the tag", async () => {
   const root = copyDemo("cmd-photo");
   const input = join(root, "big.jpg");
   await sharp({ create: { width: 4000, height: 3000, channels: 3, background: "#7799aa" } })
@@ -26,9 +26,10 @@ test("add-photo resizes, compresses, strips metadata and prints the tag", async 
   assert.equal(r.ok, true, r.message);
   const out = join(root, "src", "assets", "img", "front-garden.jpg");
   const meta = await sharp(out).metadata();
-  assert.equal(Math.max(meta.width, meta.height), 1600);
+  assert.equal(Math.max(meta.width, meta.height), 2880);
   assert.equal(meta.exif, undefined);
-  assert.ok(statSync(out).size <= 300 * 1024);
+  assert.equal(meta.chromaSubsampling, "4:4:4", "kept clean: the build compresses it once, for each size");
+  assert.match(r.message, /original/);
   assert.equal(r.tag, `<img src="/assets/img/front-garden.jpg" width="${meta.width}" height="${meta.height}" alt="DESCRIBE THE PHOTO" loading="lazy">`);
 
   const again = await addPhoto({ root, input, name: "front-garden" });
@@ -57,19 +58,15 @@ test("add-photo rejects a name with no letters or numbers before checking files"
   assert.equal(existsSync(join(root, "src", "assets", "img", ".jpg")), false);
 });
 
-test("add-photo removes the output when it is still over budget", async () => {
+test("add-photo keeps a detailed original over the image budget: the build limits what visitors get", async () => {
   const root = copyDemo("cmd-photo-budget");
-  const configPath = join(root, "site-kit.config.js");
-  const config = readFileSync(configPath, "utf8");
-  writeFileSync(configPath, config.replace("fonts: [],", 'fonts: [],\n  budgets: { imageFile: "1 KB" },'));
   const input = join(root, "noisy.png");
   await sharp({
     create: { width: 1600, height: 1200, channels: 3, background: "#808080", noise: { type: "gaussian", mean: 128, sigma: 60 } },
   }).png().toFile(input);
   const r = await addPhoto({ root, input, name: "noisy" });
-  assert.equal(r.ok, false);
-  assert.match(r.message, /still/);
-  assert.equal(existsSync(join(root, "src", "assets", "img", "noisy.jpg")), false);
+  assert.equal(r.ok, true, r.message);
+  assert.ok(statSync(join(root, "src", "assets", "img", "noisy.jpg")).size > 300 * 1024);
 });
 
 test("add-photo flattens transparency onto white", async () => {

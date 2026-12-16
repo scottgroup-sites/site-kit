@@ -62,9 +62,11 @@ or another block. To flag a list, flag the text of each item. The build stops an
 - Photos: first confirm the content editor has the right to use the photo (taken by or for the client, or
   licensed), and, on care sites, consent from anyone recognisable. Then run
   `npx --no site-kit add-photo "<file>" <name>`, use the `<img>` tag it prints and write accurate alt
-  text. Images below the first screen keep `loading="lazy"`. The build makes the phone-to-desktop
-  sizes and modern formats of every photo by itself, so pages use one plain `<img>` per photo: never
-  add resized copies, `srcset` or a `<picture>` by hand.
+  text. Images below the first screen keep `loading="lazy"`. Give
+  add-photo the largest, least compressed file there is (the camera original, not a copy saved from a
+  website or a message), and don't shrink or compress it first: the build makes every size and format
+  visitors download, each within the size budget. Pages use one plain `<img>` per photo: never add
+  resized copies, `srcset` or a `<picture>` by hand.
 - The built page wraps each photo in `<picture>` with `<source>` elements before the `<img>`. The
   stylesheet keeps `picture { display: contents; }` and `picture > source { display: none; }` together:
   the first makes the photo lay out as a lone `<img>`, and without the second each `<source>` takes a
