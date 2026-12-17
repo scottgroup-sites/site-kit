@@ -37,7 +37,10 @@ export async function runTest({ root, siteTests = true }) {
       const summary = `The checks couldn't run: ${err.message}`;
       return { ok: false, report: `✖ ${summary}`, json: { ok: false, summary, failures: [], pageCount: 0 } };
     }
-    const { failures, excepted } = applyExceptions(problems, config.exceptions);
+    const { failures: found, excepted } = applyExceptions(problems, config.exceptions);
+    // A check can mark a problem as a warning: worth fixing, but it was there before the rule was.
+    const failures = found.filter((p) => p.level !== "warn");
+    warnings.push(...found.filter((p) => p.level === "warn").map((p) => `${p.page} [${p.check}] ${p.message}`));
     const files = siteTests ? siteTestFiles(root) : [];
     const site = { ran: files.length > 0, ok: true, output: "" };
     if (files.length) {

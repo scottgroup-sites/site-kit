@@ -27,7 +27,7 @@ test("add-photo keeps a clean, large original without metadata and prints the ta
   const out = join(root, "src", "assets", "img", "front-garden.jpg");
   const meta = await sharp(out).metadata();
   assert.equal(Math.max(meta.width, meta.height), 2880);
-  assert.equal(meta.exif, undefined);
+  assert.ok(!meta.exif.includes("Example"), "the camera's own details are gone");
   assert.equal(meta.chromaSubsampling, "4:4:4", "kept clean: the build compresses it once, for each size");
   assert.match(r.message, /original/);
   assert.equal(r.tag, `<img src="/assets/img/front-garden.jpg" width="${meta.width}" height="${meta.height}" alt="DESCRIBE THE PHOTO" loading="lazy">`);

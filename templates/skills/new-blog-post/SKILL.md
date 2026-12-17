@@ -16,6 +16,8 @@ Follow CLAUDE.md throughout, in plain language.
    `description` of 50–160 characters.
 5. Flag factual claims about the business (services, staff, prices, hours, outcomes). General advice
    needs no flag. Avoid medical or legal advice; suggest readers talk to a professional where relevant.
-6. Use descriptive link text and natural wording for search terms.
-7. Run `npx --no site-kit test` and fix any problem in the post, never in the checks.
-8. Show the post in the preview and refine. When it's ready, suggest `/send-for-review`.
+6. If the post has a photo, add it only as "Working with photos" in the shared rules says, and tell the
+   content editor what it asks you to.
+7. Use descriptive link text and natural wording for search terms.
+8. Run `npx --no site-kit test` and fix any problem in the post, never in the checks.
+9. Show the post in the preview and refine. When it's ready, suggest `/send-for-review`.

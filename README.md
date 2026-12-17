@@ -65,6 +65,13 @@ screen at low quality looks better than a narrower photo at high quality, so:
 - `src/` keeps a clean original, because compressing an already compressed photo wastes quality.
   `add-photo` saves it at up to 2880px and JPEG quality 92, often 1 MB or more. Visitors never download
   it: if it's over the `imageFile` budget, the built site has a limited copy at the same address.
+- Every photo has to come in through `add-photo`, which marks the file it saves and prints what to tell
+  the content editor. The `photos` check fails on a JPEG, WebP or AVIF in `src/` without the mark, unless
+  it's see-through (a logo). `sync` records the committed photos a site already has in `.site-kit/photos.json`, once,
+  and those are excused until the file itself changes. Commit that file.
+- The same check fails on any published image that still says where it was taken or which camera took it,
+  and on a photo shown at more than 1.5 times its real size. For a photo the site already had, the size
+  problem is only a warning. It measures `<img>` photos at 1440px and 375px wide, not CSS backgrounds.
 - A photo added before 1.3.0 was saved at up to 1600px and compressed. Add it again from the camera
   original to make it sharper; nothing can restore the detail from the saved file.
 
@@ -115,7 +122,7 @@ in [MIGRATING.md](MIGRATING.md).
 |---|---|
 | `npx --no site-kit test [--json]` | Build the site and check every page |
 | `npx --no site-kit review` | Write `CONTENT-REVIEW.md` from the content flags |
-| `npx --no site-kit add-photo "<file>" <name>` | Save a clean original of a photo without its metadata; print its `<img>` tag (the build makes the files visitors download) |
+| `npx --no site-kit add-photo "<file>" <name>` | Save a clean original of a photo without its location and camera details; print its `<img>` tag and what to tell the content editor (the build makes the files visitors download) |
 | `npx --no site-kit sync [--check]` | Update the files site-kit manages in the repo |
 | `npx --no site-kit doctor` | Report the site's status; run it first when returning to a site |
 | `npx --no site-kit tasks` | List the open setup tasks: steps outside the repo for the developer or content editor |
@@ -125,7 +132,7 @@ in [MIGRATING.md](MIGRATING.md).
 
 ## Checks
 
-`a11y`, `html`, `links`, `structure`, `consistency`, `performance`, `hosts`, `csp`, `readability`,
+`a11y`, `html`, `links`, `structure`, `consistency`, `performance`, `photos` (see "Photos"), `hosts`, `csp`, `readability`,
 `sitemap`, `sensitive-fields`, `netlify-forms` (forms with `data-netlify`: each has a name, a matching
 `form-name`, the field its `netlify-honeypot` names and a thank-you `action` that exists, and forms that
 share a name have the same fields), and `urls` (only with `migration.oldUrls` set: every old URL still has a

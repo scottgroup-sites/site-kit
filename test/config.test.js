@@ -80,8 +80,8 @@ test("html-validate changes and exceptions need reasons", () => {
   assert.equal(config.exceptions[0].check, "readability");
 });
 
-test("CHECK_IDS lists the twelve checks", () => {
-  assert.deepEqual(CHECK_IDS, ["a11y", "html", "links", "structure", "consistency", "performance", "hosts", "csp", "readability", "sitemap", "sensitive-fields", "urls"]);
+test("CHECK_IDS lists the thirteen checks", () => {
+  assert.deepEqual(CHECK_IDS, ["a11y", "html", "links", "structure", "consistency", "performance", "photos", "hosts", "csp", "readability", "sitemap", "sensitive-fields", "urls"]);
 });
 
 test("unknown keys inside sections are rejected", () => {

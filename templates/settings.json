@@ -6,6 +6,7 @@
       "Edit(/site-kit.config.js)",
       "Edit(/CLAUDE.md)",
       "Edit(/.claude/**)",
+      "Edit(/.site-kit/**)",
       "Edit(/.github/**)",
       "Edit(/.gitattributes)",
       "Edit(/src/_headers)",

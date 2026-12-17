@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const CHECK_IDS = ["a11y", "html", "links", "structure", "consistency", "performance", "hosts", "csp", "readability", "sitemap", "sensitive-fields", "urls"];
+export const CHECK_IDS = ["a11y", "html", "links", "structure", "consistency", "performance", "photos", "hosts", "csp", "readability", "sitemap", "sensitive-fields", "urls"];
 export const HOST_TYPES = ["script", "stylesheet", "iframe", "img", "form"];
 // photoFile is the size the build aims for in each version of a photo; imageFile is the most any
 // published image may be.

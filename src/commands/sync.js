@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PHOTO_LIST, photoListSource } from "../photos.js";
 import { withSetupTasks } from "../setup/tasks.js";
 
 const TEMPLATES = fileURLToPath(new URL("../../templates/", import.meta.url));
@@ -57,6 +58,8 @@ export function syncFiles(root, config, { check = false } = {}) {
     const current = existsSync(file) ? readFileSync(file, "utf8").replace(/\r\n/g, "\n") : null;
     if (current !== content) write(rel, content, current === null ? "create" : "update");
   }
+  // Written once and never updated: a later sync must not excuse photos that skipped add-photo.
+  if (!existsSync(join(root, PHOTO_LIST))) write(PHOTO_LIST, photoListSource(root), "create");
   const imports = claudeImports(config);
   const claudeFile = join(root, "CLAUDE.md");
   if (!existsSync(claudeFile)) {

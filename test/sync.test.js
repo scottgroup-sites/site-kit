@@ -13,7 +13,7 @@ test("sync creates managed files, CLAUDE.md and SITE.md, then --check is clean",
   assert.deepEqual(changes.map((c) => c.path).sort(), [
     ".claude/launch.json", ".claude/settings.json", ".claude/skills/new-blog-post/SKILL.md",
     ".claude/skills/new-page/SKILL.md", ".claude/skills/send-for-review/SKILL.md",
-    ".gitattributes", ".github/workflows/site-kit.yml", "CLAUDE.md", "SITE.md",
+    ".gitattributes", ".github/workflows/site-kit.yml", ".site-kit/photos.json", "CLAUDE.md", "SITE.md",
   ]);
   assert.deepEqual(syncFiles(root, config, { check: true }), []);
   const workflow = readFileSync(join(root, ".github/workflows/site-kit.yml"), "utf8");

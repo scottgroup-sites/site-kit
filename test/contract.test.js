@@ -17,7 +17,7 @@ for (const check of CHECK_IDS) {
   test(`breaking ${check} fails only ${check}`, async () => {
     const dir = copyDemo(`contract-${check}`);
     const { mutate } = await import(pathToFileURL(join(KIT_ROOT, "fixtures", "broken", `${check}.mjs`)).href);
-    mutate(dir);
+    await mutate(dir);
     const result = await runTest({ root: dir, siteTests: false });
     assert.equal(result.ok, false, `expected a failure\n${result.report}`);
     assert.deepEqual([...new Set(result.json.failures.map((f) => f.check))], [check], result.report);
