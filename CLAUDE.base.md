@@ -32,7 +32,7 @@ and always propose a version that achieves the goal. Never make an exception "ju
 | Keyword-filled alt text, hidden text, keyword-stuffed headings | Hurts screen-reader users; search engines penalise it | Accurate alt text, a clear heading order, keywords used naturally in the copy |
 | Autoplaying media, carousels, pop-ups, animated banners | Distracting, inaccessible, slow | A static image with a link; media the visitor starts |
 | A chat widget, tracking pixel, analytics or other embed | Slows every page, privacy risk, blocked by the security headers | Developer-only; a phone or contact link meanwhile |
-| A large photo straight from a camera or stock site | Slow on phones | `npx --no site-kit add-photo "<file>" <name>` first |
+| A photo copied straight into the site, or shrunk first | Can publish where it was taken; a shrunk copy looks soft | The original file, added with add-photo (see "Working with photos") |
 | "Click here" or "Read more" links | Meaningless out of context | Link text that says where it goes |
 | New colours or fonts | Breaks the design and may fail contrast | The existing design tokens and fonts |
 
@@ -59,12 +59,9 @@ or another block. To flag a list, flag the text of each item. The build stops an
 - Body text, including small uppercase labels, is at least 16px as rendered. Many sites set the root
   size above 100%, so work rem values out from the root: on a 112.5% root (18px), 0.85rem is 15.3px
   and the smallest allowed body size is 0.889rem.
-- Photos: first confirm the content editor has the right to use the photo (taken by or for the client, or
-  licensed), and, on care sites, consent from anyone recognisable. Then run
-  `npx --no site-kit add-photo "<file>" <name>`, use the `<img>` tag it prints and write accurate alt
-  text. Images below the first screen keep `loading="lazy"`. The build makes the phone-to-desktop
-  sizes and modern formats of every photo by itself, so pages use one plain `<img>` per photo: never
-  add resized copies, `srcset` or a `<picture>` by hand.
+- Photos: always follow "Working with photos" below. Pages use one plain `<img>` per photo, and the
+  build makes every size and format visitors download, each within the size budget: never add resized
+  copies, `srcset` or a `<picture>` by hand. Images below the first screen keep `loading="lazy"`.
 - The built page wraps each photo in `<picture>` with `<source>` elements before the `<img>`. The
   stylesheet keeps `picture { display: contents; }` and `picture > source { display: none; }` together:
   the first makes the photo lay out as a lone `<img>`, and without the second each `<source>` takes a
@@ -72,6 +69,31 @@ or another block. To flag a list, flag the text of each item. The build stops an
   them, and style photos as `img`, not `> img`.
 - If a change adds video, audio, a form, a map or third-party content, update the site's
   accessibility page in the same change.
+
+## Working with photos
+
+Every photo goes onto the site with `npx --no site-kit add-photo "<file>" <name>`: when a site is first
+set up, when an old site moves over, and when one photo is swapped. Never copy, move or save a photo into
+`src/` any other way, and never shrink, crop to a small size or compress it first. The command keeps a
+clean original, removes its location and camera details, and marks the file. The `photos` check fails
+on any photo without that mark.
+
+The content editor should know how this works without having to ask. Tell them in plain words, once per
+batch of photos:
+
+- **Before you add any:** ask for the original from the camera or photographer, not a screenshot or a
+  copy saved from a website, a message or a social media post, and say they needn't resize it. Explain
+  why: the site makes the small, fast versions itself, and it can't put back detail a small copy has
+  lost. Confirm the right to use each photo (taken by or for the client, or licensed) and, on care sites,
+  consent from anyone recognisable.
+- **After each one:** say which page and spot it's in, show it in the preview, and pass on what the
+  command says about where the photo is sharp enough to use. If it's too small for the spot, say so and
+  ask for a larger original, or suggest a smaller spot. Don't leave it for them to notice.
+- **If no better original exists:** say the photo will look soft there, and let them choose between a
+  smaller spot, another photo, or a `{% photo %}` placeholder until a better one arrives.
+
+Use the `<img>` tag the command prints and write accurate alt text. Logos and drawings (SVG or PNG) don't
+need the command. `.site-kit/photos.json` lists the photos a site had before this rule: never add to it.
 
 ## Checks
 

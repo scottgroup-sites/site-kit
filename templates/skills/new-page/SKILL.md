@@ -17,7 +17,8 @@ Follow CLAUDE.md throughout, in plain language.
 5. Create `src/<slug>/index.njk` by copying the structure of a similar page. Front matter: the
    layout, a `title` in the site's title format, and a unique `description` of 50–160 characters.
 6. One `h1`; headings in order; existing classes and design tokens only; `{% photo %}` where a real
-   photo is needed; flags on anything unconfirmed.
+   photo is needed; flags on anything unconfirmed. Add real photos only as "Working with photos" in
+   the shared rules says, and tell the content editor what it asks you to.
 7. Link to the page from somewhere relevant. The sitemap updates itself.
 8. If the page needs a form, video, map or third-party content, stop: that's developer-only.
 9. Run `npx --no site-kit test` and fix any problem in the page, never in the checks.

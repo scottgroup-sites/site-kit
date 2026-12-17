@@ -173,6 +173,7 @@ export async function runInit({ root, url, care = false, port = 8080, name, now 
     "  1. Install with npm 10 (npm 11 lockfiles fail on Linux hosts):",
     `     npx -y -p npm@10.9.9 npm install --save-dev @11ty/eleventy github:scottgroup-sites/site-kit#v${KIT_VERSION}`,
     "  2. Read MIGRATION.md, then convert each old page into src/<page>/index.njk on the base layout.",
+    "     Ask the client for original photos now. Every photo goes in with `npx --no site-kit add-photo`, never by hand.",
     "  3. npx --no site-kit migrate compare   (old text missing from the new pages)",
     "  4. npx --no site-kit test               (until everything passes)",
     "  5. Fill in SITE.md, set the hosting build to `npm run build` with output `_site`, and delete the old files.",

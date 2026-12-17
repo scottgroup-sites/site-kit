@@ -67,7 +67,9 @@ Convert each old page into `src/<page>/index.njk` on the shared layout, one sect
   rendered. With a root size above 100% (for example 112.5%, 18px), 0.85rem is only 15.3px; the
   readability check reports both units.
 - **Photos** go through `npx --no site-kit add-photo`, after confirming the right to use them and, on care
-  sites, consent from anyone recognisable. The build wraps each one in `<picture>`, so the stylesheet
+  sites, consent from anyone recognisable. Ask for the camera originals as soon as
+  the move starts: photos saved from the old site are already small and compressed, and stay that way. The
+  `photos` check fails on any photo that skipped the command, including old ones copied across. The build wraps each one in `<picture>`, so the stylesheet
   needs both `picture { display: contents; }` and `picture > source { display: none; }` (the starter
   stylesheet has them). With only the first, each `<source>` takes a `gap` in a flex or grid parent:
   logo links grow and wrap the menu, and photo grids get empty cells. Old CSS that selects `> img`

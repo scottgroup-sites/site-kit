@@ -52,6 +52,7 @@ const commands = {
     const r = await addPhoto({ root, input: args[0], name: args[1] });
     (r.ok ? console.log : console.error)(r.message);
     if (r.tag) console.log(r.tag);
+    if (r.tell) console.log(["", "Tell the content editor, in plain words:", ...r.tell.map((t) => `  - ${t}`)].join("\n"));
     return r.ok ? 0 : 1;
   },
   async sync() {

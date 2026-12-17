@@ -20,9 +20,9 @@ export default function siteKit(eleventyConfig, options = {}) {
   // against the CSS budget. Pass stripCssComments: false to keep them.
   const stripCss = options.stripCssComments ?? true;
   const review = createReview();
-  // Photos are served in phone-to-desktop widths and modern formats. Pass responsiveImages: false
+  // Photos are served in phone-to-desktop widths and modern formats, each within the size budget. Pass responsiveImages: false
   // to turn this off (the performance check then reports photos without smaller versions).
-  if (options.responsiveImages ?? true) addResponsiveImages(eleventyConfig);
+  if (options.responsiveImages ?? true) addResponsiveImages(eleventyConfig, { budgets: config.budgets });
 
   eleventyConfig.addGlobalData("siteKit", { flagMode: mode });
 
