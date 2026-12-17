@@ -101,6 +101,19 @@ test("published images with camera or location details fail, even ones the site 
   assert.ok(photos.some((m) => /camera\.png.*camera/.test(m)), photos.join("\n"));
 });
 
+test("the checks never hold the built site's images open, which stops Windows deleting the folder", async () => {
+  const root = copyDemo("photos-unlocked");
+  await sync(root);
+  const input = join(root, "in.jpg");
+  writeFileSync(input, await jpeg(1300));
+  const r = await addPhoto({ root, input, name: "garden" });
+  show(root, r.tag.replace("DESCRIBE THE PHOTO", "A garden"));
+  sharp.cache(false); // lets go of anything earlier tests opened
+  sharp.cache({ memory: 50, files: 20, items: 100 });
+  await check(root);
+  assert.equal(sharp.cache().files.current, 0);
+});
+
 test("privateDetails reads location from XMP too, and ignores harmless details", async () => {
   const xmp = '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:exif="http://ns.adobe.com/exif/1.0/" exif:GPSLatitude="1,2N"/></rdf:RDF></x:xmpmeta>';
   assert.deepEqual(await privateDetails(await plain(50).withXmp(xmp).jpeg().toBuffer()), ["where it was taken"]);

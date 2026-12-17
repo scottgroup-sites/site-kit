@@ -56,6 +56,6 @@ export async function runTest({ root, siteTests = true }) {
       json: { ok, summary: summarize(failures, pageCount, site.ok), pageCount, failures, excepted, warnings, exceptions: config.exceptions, siteTests: { ran: site.ran, ok: site.ok } },
     };
   } finally {
-    rmSync(build.outDir, { recursive: true, force: true });
+    rmSync(build.outDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 }

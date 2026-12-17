@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import sharp from "sharp";
 import { fingerprint, hasMark, privateDetails, readPhotoList, sourcePhotos } from "../photos.js";
@@ -36,7 +36,7 @@ async function publishedDetails(outDir) {
   for (const e of readdirSync(outDir, { recursive: true, withFileTypes: true })) {
     if (!e.isFile() || !PUBLISHED.has(extname(e.name).toLowerCase())) continue;
     const file = join(e.parentPath, e.name);
-    const details = await privateDetails(file);
+    const details = await privateDetails(readFileSync(file));
     const rel = file.slice(outDir.length).replace(/\\/g, "/").replace(/^\/?/, "/");
     if (details.length) problems.push({ page: "(site)", message: `${rel} still says ${details.join(" and ")}, and anyone who downloads it can read that. ${FIX}.` });
   }
@@ -50,7 +50,7 @@ async function stretchedPhotos({ pages, browser: chrome, serverUrl, fileForUrl, 
   const old = new Set(Object.keys(readPhotoList(root) ?? {}).map((rel) => basename(rel).replace(/\.\w+$/, "")));
   const sizes = new Map();
   const size = async (file) => {
-    if (!sizes.has(file)) sizes.set(file, existsSync(file) ? await sharp(file).metadata().catch(() => null) : null);
+    if (!sizes.has(file)) sizes.set(file, existsSync(file) ? await sharp(readFileSync(file)).metadata().catch(() => null) : null);
     return sizes.get(file);
   };
   const problems = [];

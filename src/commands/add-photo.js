@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { loadConfig } from "../config.js";
@@ -47,7 +47,7 @@ export async function addPhoto({ root, input, name: rawName }) {
   } catch {
     return { ok: false, message: "That file isn't a photo format site-kit can read. Save or export it as a JPEG first (iPhone HEIC photos included)." };
   }
-  const removed = await privateDetails(input);
+  const removed = await privateDetails(readFileSync(input));
   mkdirSync(dir, { recursive: true });
   const info = await sharp(input)
     .rotate()

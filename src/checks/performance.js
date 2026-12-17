@@ -45,7 +45,7 @@ export function phoneSource(img) {
 
 const widthCache = new Map();
 async function pixelWidth(file) {
-  if (!widthCache.has(file)) widthCache.set(file, await sharp(file).metadata().then((m) => m.width ?? 0, () => 0));
+  if (!widthCache.has(file)) widthCache.set(file, await sharp(readFileSync(file)).metadata().then((m) => m.width ?? 0, () => 0));
   return widthCache.get(file);
 }
 

@@ -80,8 +80,10 @@ const TAG_MODEL = 0x0110;
 const TAG_GPS = 0x8825;
 
 // Details an image shouldn't be published with, in words that fit "still says …".
-export async function privateDetails(input) {
-  const meta = await sharp(input).metadata().catch(() => ({}));
+// Takes the file's contents, not its path: on Windows, sharp keeps files it opened by path locked,
+// and then the checks can't delete their temporary build.
+export async function privateDetails(buffer) {
+  const meta = await sharp(buffer).metadata().catch(() => ({}));
   const tags = meta.exif ? exifTags(meta.exif) : new Set();
   const xmp = meta.xmp ? meta.xmp.toString("utf8") : "";
   const found = [];
