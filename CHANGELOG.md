@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 (unreleased)
+## 1.3.0 (2026-12-17)
 
 - Photos are limited by file size instead of width. The build makes versions up to 2880px wide (it
   stopped at 1600px) and lowers each one's quality until it fits the new `photoFile` budget, 150 KB by
