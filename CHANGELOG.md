@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.1 (unreleased)
+## 1.3.1 (2026-12-18)
 
 - Fix: the CSS budget counts only the site's own stylesheets. It used to add site-kit's review stylesheet
   (`/assets/site-kit/review.css`, about 2 KB), which a site can't trim and which only pages that still show a
