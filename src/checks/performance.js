@@ -25,6 +25,9 @@ const RASTER = [".jpg", ".jpeg", ".png", ".webp", ".avif"];
 // plain source all count).
 const PICTURE_CONTENTS = /picture[^{}]*\{[^}]*display\s*:\s*contents/i;
 const SOURCE_HIDDEN = /(?<![\w.#-])source(?![\w-])[^{}]*\{[^}]*display\s*:\s*none/i;
+// site-kit's own stylesheet for flags and photo boxes. It is review tooling a site can't trim, and only pages that
+// still show a flag or a photo box link it, so it stays out of the CSS budget.
+const REVIEW_CSS = "/assets/site-kit/review.css";
 const PICTURE_RULES = "picture { display: contents; } picture > source { display: none; }";
 
 export function parseSrcset(srcset) {
@@ -108,7 +111,7 @@ export async function run({ pages, loadPage, fileForUrl, outDir, config }) {
     const ext = extname(file).toLowerCase();
     const rel = file.slice(outDir.length).replace(/\\/g, "/").replace(/^\/?/, "/");
     if (ext === ".css") {
-      css += statSync(file).size;
+      if (rel !== REVIEW_CSS) css += statSync(file).size;
       const text = readFileSync(file, "utf8");
       if (PICTURE_CONTENTS.test(text)) pictureContents = true;
       if (SOURCE_HIDDEN.test(text)) sourceHidden = true;

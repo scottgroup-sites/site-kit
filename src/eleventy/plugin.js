@@ -49,16 +49,31 @@ export default function siteKit(eleventyConfig, options = {}) {
     return html;
   });
 
+  // The review stylesheet is copied into the build only when a page links it, so a site with nothing
+  // left to review doesn't publish it.
+  let reviewCssUsed = false;
+  eleventyConfig.on("eleventy.before", () => {
+    reviewCssUsed = false;
+  });
+
   eleventyConfig.addTransform("site-kit-review-css", function (content) {
     const out = this.page?.outputPath;
-    if (typeof out !== "string" || !out.endsWith(".html") || content.includes(REVIEW_CSS_URL) || !content.includes('class="site-kit-')) return content;
+    if (typeof out !== "string" || !out.endsWith(".html")) return content;
+    if (content.includes(REVIEW_CSS_URL)) {
+      reviewCssUsed = true;
+      return content;
+    }
+    if (!content.includes('class="site-kit-')) return content;
+    reviewCssUsed = true;
     return content.replace("</head>", `<link rel="stylesheet" href="${REVIEW_CSS_URL}">\n</head>`);
   });
 
   eleventyConfig.on("eleventy.after", async ({ directories, runMode }) => {
-    const target = join(directories.output, "assets", "site-kit", "review.css");
-    await mkdir(dirname(target), { recursive: true });
-    await copyFile(CSS_SOURCE, target);
+    if (reviewCssUsed) {
+      const target = join(directories.output, "assets", "site-kit", "review.css");
+      await mkdir(dirname(target), { recursive: true });
+      await copyFile(CSS_SOURCE, target);
+    }
     if (stripCss) await stripBuiltCss(directories.output);
     if (runMode !== "build" || mode === "hide") return;
     await writeFile(join(process.cwd(), "CONTENT-REVIEW.md"), formatReview(review.items));

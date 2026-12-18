@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.1 (unreleased)
+
+- Fix: the CSS budget counts only the site's own stylesheets. It used to add site-kit's review stylesheet
+  (`/assets/site-kit/review.css`, about 2 KB), which a site can't trim and which only pages that still show a
+  flag or a photo box link. A site whose own CSS was within 2 KB of its `cssTotal` budget could fail the
+  `performance` check for CSS no visitor downloads.
+- The review stylesheet is copied into the build only when a page links it. A build with flags hidden and no
+  photo boxes no longer publishes the file.
+
 ## 1.3.0 (2026-12-17)
 
 - Photos are limited by file size instead of width. The build makes versions up to 2880px wide (it

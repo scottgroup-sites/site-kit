@@ -193,3 +193,14 @@ test("csp: # comment lines and blank lines do not start a new path", async () =>
   const ctx = site({ "index.html": doc("<p>x</p>"), "_headers": headers }, { allowedHosts: [{ host: "www.google.com", types: ["iframe"], reason: "Map" }] });
   assert.deepEqual(await csp.run(ctx), []);
 });
+
+test("performance: the CSS budget counts the site's stylesheets, not site-kit's review stylesheet", async () => {
+  const files = (own) => ({
+    "index.html": doc("<p>Hello</p>", '<link rel="stylesheet" href="/assets/css/styles.css">'),
+    "assets/css/styles.css": Buffer.alloc(own),
+    "assets/site-kit/review.css": Buffer.alloc(3 * 1024),
+  });
+  const cssMessages = async (own) => (await performance.run(site(files(own), { budgets: { cssTotal: "10 KB" } }))).map((f) => f.message).filter((m) => /CSS totals/.test(m));
+  assert.deepEqual(await cssMessages(9 * 1024), [], "9 KB of the site's own CSS fits a 10 KB budget, whatever the review stylesheet weighs");
+  assert.deepEqual(await cssMessages(11 * 1024), ["CSS totals 11 KB (budget 10 KB)."], "the site's own CSS is still held to the budget, and the total leaves the review stylesheet out");
+});

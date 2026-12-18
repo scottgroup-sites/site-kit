@@ -90,3 +90,26 @@ test("built stylesheets lose their comments (licence comments and strings stay);
   assert.match(readFileSync(join(kept.outDir, "assets", "css", "styles.css"), "utf8"), /1\. Colours/);
   rmSync(kept.outDir, { recursive: true, force: true });
 });
+
+test("the review stylesheet is copied only when a page links it", () => {
+  const root = copyDemo("plugin-review-css");
+  const stylesheet = (r) => join(r.outDir, "assets", "site-kit", "review.css");
+  const link = /<link rel="stylesheet" href="\/assets\/site-kit\/review.css">/;
+
+  // Hidden flags need no stylesheet, but a photo box still does: About has both.
+  const hidden = buildSite(root, { mode: "hide" });
+  assert.ok(hidden.ok, hidden.output);
+  assert.match(readFileSync(join(hidden.outDir, "about", "index.html"), "utf8"), link);
+  assert.doesNotMatch(readFileSync(join(hidden.outDir, "index.html"), "utf8"), link);
+  assert.ok(existsSync(stylesheet(hidden)));
+  rmSync(hidden.outDir, { recursive: true, force: true });
+
+  // With the photo box gone, no page links the stylesheet, so visitors' host doesn't get the file.
+  const aboutPath = join(root, "src", "about", "index.njk");
+  writeFileSync(aboutPath, readFileSync(aboutPath, "utf8").replace(/\{% photo [^%]*%\}/, ""));
+  const clean = buildSite(root, { mode: "hide" });
+  assert.ok(clean.ok, clean.output);
+  assert.doesNotMatch(readFileSync(join(clean.outDir, "about", "index.html"), "utf8"), link);
+  assert.ok(!existsSync(stylesheet(clean)), "review.css isn't in a build where no page uses it");
+  rmSync(clean.outDir, { recursive: true, force: true });
+});
